@@ -22,6 +22,7 @@ A locked architecture spec plus a defined MVP slice for the AI task system, read
   - The scheduled sweep is in the MVP. It marks a task done only from linked-thing state (PR merged, issue closed, thread replied to), visibly attributed and revertible.
   - Links are references only. The link model must not assume Claude is the only thing that can resolve one.
   - Interop means no lock-in: a native model, with a standard as the export boundary.
+  - The laptop host is an installed app that starts at login and updates itself from the public repository's releases; it is not a Windows service.
   - The VPS has no sign-in page. Cloudflare Access signs the person in and the server verifies its token on every request; the laptop syncs with an Access service token.
   - One user for now; the architecture supports several. Task titles and email subjects may live on the personal VPS.
 
