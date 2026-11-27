@@ -1,0 +1,27 @@
+# The VPS replica. Values come from a .env file beside this one: see docs/deploy.md.
+services:
+  aitasks:
+    build: .
+    restart: unless-stopped
+    environment:
+      AITASKS_PERSON: ${AITASKS_PERSON:?set AITASKS_PERSON, the same value the laptop uses}
+      AITASKS_ACCESS_TEAM: ${AITASKS_ACCESS_TEAM:?set AITASKS_ACCESS_TEAM, your Cloudflare Zero Trust team name}
+      AITASKS_ACCESS_AUD: ${AITASKS_ACCESS_AUD:?set AITASKS_ACCESS_AUD, the Access application audience tag}
+      AITASKS_ACCESS_EMAILS: ${AITASKS_ACCESS_EMAILS:?set AITASKS_ACCESS_EMAILS, the emails allowed in}
+      AITASKS_ACCESS_SYNC_CLIENT: ${AITASKS_ACCESS_SYNC_CLIENT:-}
+    volumes:
+      - aitasks-data:/data
+    # If cloudflared runs on the host, point the tunnel at http://localhost:8088.
+    ports:
+      - "127.0.0.1:8088:8080"
+    # If cloudflared runs as a container, drop "ports", join its network,
+    # and point the tunnel at http://aitasks:8080.
+    # networks: [tunnel]
+
+volumes:
+  aitasks-data:
+
+# networks:
+#   tunnel:
+#     external: true
+#     name: <your cloudflared network>

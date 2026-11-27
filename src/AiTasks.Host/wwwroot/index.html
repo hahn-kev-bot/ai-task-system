@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tasks</title>
+<style>
+  :root {
+    --bg: #f6f4ef; --surface: #fffdf8; --ink: #1f1d1a; --muted: #6f6a61; --line: #e2ddd2;
+    --accent: #1f6f5c; --accent-ink: #fff; --warn: #a23b1e; --chip: #ece7db;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161513; --surface: #1f1e1b; --ink: #ece8df; --muted: #a09a8e; --line: #33312c;
+            --accent: #5fc2a8; --accent-ink: #10201c; --warn: #f08a66; --chip: #2b2925; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 44rem; margin: 0 auto; padding: 1rem 1rem 4rem; }
+  h1 { font-size: 1.1rem; margin: 0; letter-spacing: .01em; }
+  header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: .75rem; }
+  #status { color: var(--muted); font-size: .8rem; }
+  #status.err { color: var(--warn); }
+
+  form.capture { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: .6rem; }
+  textarea { width: 100%; min-height: 3.2rem; resize: vertical; border: 0; outline: 0; background: transparent;
+             color: inherit; font: inherit; }
+  .capture-row { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+  .hint { color: var(--muted); font-size: .8rem; }
+  button { font: inherit; border: 0; border-radius: 8px; padding: .45rem .9rem; cursor: pointer;
+           background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  button:disabled { opacity: .45; cursor: default; }
+  button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible
+    { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  details.inbox { margin-top: .75rem; color: var(--muted); font-size: .9rem; }
+  details.inbox summary { cursor: pointer; }
+  details.inbox li { margin: .35rem 0; color: var(--ink); white-space: pre-wrap; }
+  details.inbox ul { padding-left: 1.1rem; margin: .4rem 0 0; }
+
+  nav { display: flex; gap: .4rem; margin: 1.25rem 0 .5rem; overflow-x: auto; }
+  nav button { background: var(--chip); color: var(--ink); font-weight: 500; white-space: nowrap; }
+  nav button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  nav .count { opacity: .6; margin-left: .3rem; font-variant-numeric: tabular-nums; }
+
+  h2 { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted);
+       margin: 1.4rem 0 .3rem; font-weight: 600; }
+  ul.tasks { list-style: none; margin: 0; padding: 0; background: var(--surface);
+             border: 1px solid var(--line); border-radius: 12px; }
+  ul.tasks li { display: flex; gap: .7rem; padding: .65rem .8rem; border-top: 1px solid var(--line); }
+  ul.tasks li:first-child { border-top: 0; }
+  ul.tasks input { width: 1.25rem; height: 1.25rem; margin: .15rem 0 0; accent-color: var(--accent); flex: none; }
+  .title { overflow-wrap: anywhere; }
+  li.done .title { text-decoration: line-through; color: var(--muted); }
+  .meta { display: flex; flex-wrap: wrap; gap: .35rem .6rem; font-size: .8rem; color: var(--muted); margin-top: .15rem; }
+  .meta:empty { display: none; }
+  .due.late { color: var(--warn); font-weight: 600; }
+  .tag { background: var(--chip); border-radius: 999px; padding: 0 .5rem; }
+  .meta a { color: var(--accent); text-decoration: none; }
+  .meta a:hover { text-decoration: underline; }
+  .notes { font-size: .85rem; color: var(--muted); white-space: pre-wrap; margin-top: .15rem; }
+  .empty { color: var(--muted); padding: 2rem 0; text-align: center; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Tasks</h1><span id="status" role="status"></span></header>
+
+  <form class="capture" id="capture">
+    <textarea id="text" placeholder="Capture anything. Claude sorts it later." aria-label="Capture text"></textarea>
+    <div class="capture-row">
+      <span class="hint">Ctrl+Enter to capture</span>
+      <button id="send" disabled>Capture</button>
+    </div>
+  </form>
+  <details class="inbox" id="inbox" hidden><summary></summary><ul></ul></details>
+
+  <nav id="areas" aria-label="Areas"></nav>
+  <div id="board"></div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => {
+  const n = Object.assign(document.createElement(tag), props);
+  n.append(...kids.filter(k => k != null));
+  return n;
+};
+let data = null;
+let area = localStorage.getItem('area');
+const justDone = new Set();   // completed here, kept visible until the next reload so a slip can be undone
+
+function status(text, err = false) { $('status').textContent = text; $('status').className = err ? 'err' : ''; }
+
+async function call(path, body) {
+  const res = await fetch(path, body === undefined ? {} : {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.error || `Request failed (${res.status})`);
+  return json;
+}
+
+async function load() {
+  try {
+    data = await call('/api/board');
+    status(data.sync?.error ? 'Not syncing with the server: ' + data.sync.error : '', !!data.sync?.error);
+    render();
+  } catch (e) { status(data ? 'Offline, showing the last copy' : e.message, true); }
+}
+
+function dueLabel(due) {
+  const d = new Date(due + 'T00:00'), today = new Date(); today.setHours(0, 0, 0, 0);
+  const days = Math.round((d - today) / 864e5);
+  const text = days === 0 ? 'today' : days === 1 ? 'tomorrow' : days === -1 ? 'yesterday'
+    : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: d.getFullYear() === today.getFullYear() ? undefined : 'numeric' });
+  return el('span', { className: 'due' + (days < 0 ? ' late' : ''), textContent: (days < 0 ? 'was due ' : 'due ') + text });
+}
+
+function taskRow(t) {
+  const done = t.state === 'completed';
+  const box = el('input', { type: 'checkbox', checked: done, ariaLabel: 'Done: ' + t.title });
+  box.onchange = async () => {
+    box.disabled = true;
+    try {
+      const updated = await call(`/api/tasks/${t.id}/state`, { state: box.checked ? 'completed' : 'needsAction' });
+      Object.assign(t, updated, { completedAt: updated.completedAt ?? null });
+      box.checked ? justDone.add(t.id) : justDone.delete(t.id);
+      render();
+    } catch (e) { box.checked = !box.checked; status(e.message, true); }
+    box.disabled = false;
+  };
+  const meta = el('div', { className: 'meta' },
+    t.due ? dueLabel(t.due) : null,
+    ...(t.tags || []).map(x => el('span', { className: 'tag', textContent: x })),
+    ...data.links.filter(l => l.taskId === t.id).map(l =>
+      el('a', { href: l.url, target: '_blank', rel: 'noopener', textContent: l.label + (l.state ? ` (${l.state})` : '') })));
+  return el('li', { className: done ? 'done' : '' }, box,
+    el('div', {}, el('div', { className: 'title', textContent: t.title }), meta,
+      t.notes ? el('div', { className: 'notes', textContent: t.notes }) : null));
+}
+
+function render() {
+  const inbox = $('inbox');
+  inbox.hidden = data.inbox.length === 0;
+  inbox.querySelector('summary').textContent =
+    `${data.inbox.length} captured, waiting for Claude`;
+  inbox.querySelector('ul').replaceChildren(...data.inbox.map(e => el('li', { textContent: e.text })));
+
+  if (!data.areas.some(a => a.id === area)) area = data.areas[0]?.id ?? null;
+  const open = (t) => t.state !== 'completed' && t.state !== 'cancelled';
+  $('areas').replaceChildren(...data.areas.map(a => {
+    const b = el('button', { type: 'button', textContent: a.name, ariaPressed: String(a.id === area) },
+      el('span', { className: 'count', textContent: data.tasks.filter(t => t.areaId === a.id && open(t)).length }));
+    b.onclick = () => { area = a.id; localStorage.setItem('area', area); render(); };
+    return b;
+  }));
+
+  const board = $('board');
+  if (!area) {
+    board.replaceChildren(el('p', { className: 'empty', textContent: 'No areas yet. Ask Claude to create Home and Work.' }));
+    return;
+  }
+  const mine = data.tasks.filter(t => t.areaId === area && (open(t) || justDone.has(t.id)));
+  const groups = [{ name: null, tasks: mine.filter(t => !t.projectId) },
+    ...data.projects.filter(p => p.areaId === area).map(p => ({ name: p.name, tasks: mine.filter(t => t.projectId === p.id) }))]
+    .filter(g => g.tasks.length);
+  board.replaceChildren(...(groups.length ? groups.flatMap(g => [
+    g.name ? el('h2', { textContent: g.name }) : null,
+    el('ul', { className: 'tasks' }, ...g.tasks.map(taskRow))]).filter(Boolean)
+    : [el('p', { className: 'empty', textContent: 'Nothing open here.' })]));
+}
+
+const text = $('text'), send = $('send');
+text.oninput = () => { send.disabled = !text.value.trim(); };
+text.onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('capture').requestSubmit(); };
+$('capture').onsubmit = async (e) => {
+  e.preventDefault();
+  if (!text.value.trim()) return;
+  send.disabled = true;
+  try {
+    await call('/api/capture', { text: text.value });
+    text.value = '';
+    status('Captured');
+    await load();
+  } catch (err) { status(err.message, true); send.disabled = false; }
+};
+
+load();
+setInterval(() => { if (!document.hidden) load(); }, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+</script>
+</body>
+</html>

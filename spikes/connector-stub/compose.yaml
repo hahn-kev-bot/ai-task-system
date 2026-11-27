@@ -1,0 +1,26 @@
+# Throwaway. Values come from a .env file beside this one (see README.md).
+services:
+  connector-stub:
+    build: .
+    restart: unless-stopped
+    environment:
+      PUBLIC_URL: ${PUBLIC_URL:?set PUBLIC_URL, e.g. https://stub.example.com}
+      STUB_PASSWORD: ${STUB_PASSWORD:?set STUB_PASSWORD}
+      SIGNING_KEY: ${SIGNING_KEY:?set SIGNING_KEY (32+ chars)}
+      ACCESS_TOKEN_MINUTES: ${ACCESS_TOKEN_MINUTES:-15}
+    volumes:
+      - stub-data:/data
+    # If cloudflared runs on the host, publish to loopback and point the tunnel at http://localhost:8087.
+    ports:
+      - "127.0.0.1:8087:8080"
+    # If cloudflared runs as a container, drop "ports", join its network here,
+    # and point the tunnel at http://connector-stub:8080.
+    # networks: [tunnel]
+
+volumes:
+  stub-data:
+
+# networks:
+#   tunnel:
+#     external: true
+#     name: <your cloudflared network>

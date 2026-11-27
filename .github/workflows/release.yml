@@ -1,0 +1,68 @@
+name: Release
+
+# Every push to main is tested and, if green, released: a Velopack installer and update packages
+# for Windows are attached to a new GitHub release, which installed copies pick up by themselves.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: true
+  REPO_URL: https://github.com/${{ github.repository }}
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: 0.1.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet tool restore
+      - run: dotnet test -c Release
+
+      - name: Publish the desktop app
+        run: dotnet publish src/AiTasks.Host -c Release -r win-x64 --self-contained -p:Desktop=true -p:Version=${{ env.VERSION }} -o artifacts/publish
+
+      # Earlier releases are needed to build small delta updates. There are none on the first run.
+      - name: Fetch the previous release
+        if: github.event_name == 'push'
+        continue-on-error: true
+        run: dotnet vpk download github --repoUrl ${{ env.REPO_URL }} --token ${{ secrets.GITHUB_TOKEN }} -o artifacts/releases
+
+      # The pack id must not be "AiTasks": Velopack installs to %LOCALAPPDATA%\<id> and removes that
+      # folder on uninstall, and %LOCALAPPDATA%\AiTasks is where the database lives.
+      - name: Pack
+        run: dotnet vpk pack -u AiTasks.Desktop -v ${{ env.VERSION }} -p artifacts/publish -e AiTasks.Host.exe --packTitle "AI Tasks" --packAuthors "AI Tasks" --shortcuts StartMenuRoot,Startup -o artifacts/releases
+
+      - name: Release
+        if: github.event_name == 'push'
+        run: dotnet vpk upload github --repoUrl ${{ env.REPO_URL }} --token ${{ secrets.GITHUB_TOKEN }} -o artifacts/releases --publish --releaseName "AI Tasks ${{ env.VERSION }}" --tag v${{ env.VERSION }} --targetCommitish ${{ github.sha }}
+
+  # The VPS builds this image itself (docs/deploy.md); here it is only checked that it still builds.
+  server-image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t aitasks .
+      - name: The server refuses a request without an Access token
+        run: |
+          docker run -d --name aitasks -p 8080:8080 -e AITASKS_ACCESS_TEAM=example -e AITASKS_ACCESS_AUD=example -e AITASKS_ACCESS_EMAILS=someone@example.org aitasks
+          for i in $(seq 1 30); do
+            [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/healthz)" = 200 ] && break
+            sleep 1
+          done
+          docker logs aitasks
+          [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/healthz)" = 200 ]
+          [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/board)" = 401 ]
