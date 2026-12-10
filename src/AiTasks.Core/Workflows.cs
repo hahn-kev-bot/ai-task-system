@@ -21,6 +21,8 @@ public record Workflow(string Name, string Text, IReadOnlyList<WorkflowStage> St
 
     public static Workflow Parse(string name, string markdown)
     {
+        // Windows checkouts and editors bring CRLF, which would leave a \r on every stage name.
+        markdown = markdown.Replace("\r\n", "\n");
         var stages = new List<WorkflowStage>();
         var headings = Regex.Matches(markdown, @"^##[ \t]+(.+?)[ \t]*$", RegexOptions.Multiline);
         for (var i = 0; i < headings.Count; i++)
@@ -29,7 +31,7 @@ public record Workflow(string Name, string Text, IReadOnlyList<WorkflowStage> St
             var end = i + 1 < headings.Count ? headings[i + 1].Index : markdown.Length;
             stages.Add(new WorkflowStage(headings[i].Groups[1].Value, markdown[start..end].Trim()));
         }
-        return new Workflow(name, markdown.Replace("\r\n", "\n"), stages);
+        return new Workflow(name, markdown, stages);
     }
 }
 

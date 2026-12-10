@@ -45,11 +45,13 @@ public sealed class WorkflowTests : IAsyncLifetime
     {
         var folder = Path.Combine(_dir, "workflows");
         Directory.CreateDirectory(folder);
-        File.WriteAllText(Path.Combine(folder, "consulting.md"), "# Mine\n\n## Asked\n\n## Done\n\nFinal.\n");
+        // Written as a Windows editor would, with CRLF.
+        File.WriteAllText(Path.Combine(folder, "consulting.md"), "# Mine\r\n\r\n## Asked\r\n\r\n## Done\r\n\r\nFinal.\r\n");
 
         var consulting = new Workflows(folder).Find("Consulting")!;
 
         Assert.Equal(["Asked", "Done"], consulting.Stages.Select(s => s.Name));
+        Assert.True(consulting.Stage("done")!.Final);
     }
 
     [Fact]
