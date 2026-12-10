@@ -109,6 +109,10 @@ public class Board(DataModel dataModel, ChangeSignal signal, Workflows workflows
 
     public async Task<List<Link>> Links() => await dataModel.QueryLatest<Link>().ToListAsync();
 
+    /// <summary>Links carrying any of these external ids: how an import tells what it already brought in.</summary>
+    public async Task<List<Link>> LinksByExternalId(IReadOnlyCollection<string> externalIds) =>
+        await dataModel.QueryLatest<Link>(q => q.Where(l => l.ExternalId != null && externalIds.Contains(l.ExternalId))).ToListAsync();
+
     public async Task<List<InboxEntry>> Inbox(bool includeTriaged = false)
     {
         var entries = await dataModel.QueryLatest<InboxEntry>(q => includeTriaged ? q : q.Where(e => e.TriagedAt == null))

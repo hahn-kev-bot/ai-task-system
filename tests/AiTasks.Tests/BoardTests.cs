@@ -146,4 +146,18 @@ public sealed class BoardTests : IAsyncLifetime
         await Assert.ThrowsAsync<BoardException>(() => _board.AddTask(Me, "   ", work.Id));
         await Assert.ThrowsAsync<BoardException>(() => _board.AddTask(new Actor(ActorKind.Claude, ""), "x", work.Id));
     }
+
+    [Fact]
+    public async Task Links_are_found_by_external_id_so_an_import_never_doubles()
+    {
+        var work = await _board.CreateArea(Me, "Work");
+        var task = await _board.AddTask(Me, "Annual review: Tim", work.Id);
+        await _board.AddLink(Me, task.Id, "email", "https://mail.google.com/mail/#all/1a1e", "Annual review: Tim", "gtask:abc");
+        await _board.AddLink(Me, task.Id, "url", "https://example.org", "Other");
+
+        var found = await _board.LinksByExternalId(["gtask:abc", "gtask:missing"]);
+
+        Assert.Equal(task.Id, Assert.Single(found).TaskId);
+        Assert.Empty(await _board.LinksByExternalId([]));
+    }
 }

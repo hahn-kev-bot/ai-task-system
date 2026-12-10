@@ -8,7 +8,7 @@ namespace AiTasks.Host;
 
 /// <summary>What Claude can do to the board. Every tool is one commit attributed to Claude.</summary>
 [McpServerToolType]
-public class TaskTools(Board board, Workflows workflows, PersonId person, IHttpContextAccessor http)
+public class TaskTools(Board board, Workflows workflows, ImportSources sources, PersonId person, IHttpContextAccessor http)
 {
     public const string Instructions = """
         This is the person's task system. You are its main editor: they talk, you keep it organised.
@@ -255,6 +255,23 @@ public class TaskTools(Board board, Workflows workflows, PersonId person, IHttpC
         await board.DeleteLink(Actor, linkId);
         return new { deleted = linkId };
     });
+
+    [McpServerTool(Name = "find_links", ReadOnly = true)]
+    [Description("Which of these external ids are already linked, with their task's title and state. Use before importing, so nothing comes in twice.")]
+    public Task<string> FindLinks([Description("External ids, such as gtask:abc123")] string[] externalIds) => Run(async () =>
+    {
+        var links = await board.LinksByExternalId(externalIds.Select(x => x.Trim()).Where(x => x.Length > 0).ToArray());
+        var tasks = (await board.Tasks(includeClosed: true)).ToDictionary(t => t.Id);
+        return links.Select(l => new
+        {
+            l.ExternalId, linkId = l.Id, l.TaskId, l.ProjectId,
+            task = l.TaskId is { } id && tasks.TryGetValue(id, out var t) ? new { t.Title, t.State } : null,
+        });
+    });
+
+    [McpServerTool(Name = "import_sources", ReadOnly = true)]
+    [Description("Places outside this system that hold the person's tasks, and how to import from each. Read when asked to import, or during a sweep.")]
+    public Task<string> ImportSources() => Run(() => Task.FromResult(sources.Describe()));
 
     [McpServerTool(Name = "list_inbox", ReadOnly = true)]
     [Description("Captured text waiting for triage, oldest first.")]

@@ -42,6 +42,7 @@ builder.Services.AddAiTasks(Path.Combine(dataDir, "tasks.sqlite"));
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton(new PersonId(person));
 builder.Services.AddSingleton<SyncStatus>();
+builder.Services.AddSingleton<ImportSources>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.ConfigureHttpJsonOptions(o => Json.Configure(o.SerializerOptions));
 

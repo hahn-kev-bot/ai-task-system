@@ -31,6 +31,16 @@ Uninstalling (Settings → Apps → AI Tasks) removes the app and leaves the dat
 
 Every push to `main` that passes the tests becomes a release. The app checks for one at startup and every six hours, and downloads it in the background. It never restarts by itself: the update is applied at the next start, or at once with **Restart to update**.
 
+## Importing Google Tasks
+
+If your Google Tasks are mirrored into a spreadsheet (columns List, Title, Notes, Due, Status, Link, Sync, Task ID, List ID, Updated), add its id to `%LOCALAPPDATA%\AiTasks\settings.json`:
+
+```json
+{ "AITASKS_GOOGLE_TASKS_SHEET": "<the id from the sheet's URL>" }
+```
+
+Then ask Claude to "import my Google tasks". It reads the sheet with the Google Sheets connector, brings in open tasks it hasn't seen (keeping each email's link), and completes tasks you finished in Google Tasks. It never writes to the sheet. Restart the app after editing settings.
+
 ## Claude
 
 Claude Code reaches the app through the `aitasks` MCP server at `http://127.0.0.1:5072/mcp`:

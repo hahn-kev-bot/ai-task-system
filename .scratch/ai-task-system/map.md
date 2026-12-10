@@ -38,7 +38,7 @@ A locked architecture spec plus a defined MVP slice for the AI task system, read
 - [Prove the unattended runner on the laptop](issues/15-unattended-runners.md): assumed to work, not shown. A headless run reached Gmail, GitHub and a local MCP server; the Desktop scheduled task itself is untested.
 - [What Harmony gives us and where it stops](issues/05-harmony-fit.md): it supplies sync logic and per-commit attribution; we build the HTTP transport, one SQLite database per user, per-entity history and all of undo.
 
-- 2026-12-10, consulting projects: a Project can follow a Workflow and has a Stage, a Client and project-level links. The Consulting workflow is Lead, Scoping, Proposal, Agreed, Delivery, Handover, Closed, with Lost off the path; each project gets a Drive folder. No billing or hour tracking. Email capture comes from the person's work account only, through Google Tasks and the Apps Script that already writes their spreadsheet (not built yet).
+- 2026-12-10, consulting projects: a Project can follow a Workflow and has a Stage, a Client and project-level links. The Consulting workflow is Lead, Scoping, Proposal, Agreed, Delivery, Handover, Closed, with Lost off the path; each project gets a Drive folder. No billing or hour tracking. Email capture comes from the person's work account only, through Google Tasks and the Apps Script that already writes their spreadsheet (2026-12-10: built as a Claude-driven import. The sheet's Link column already holds each email's Gmail thread, so Claude reads the sheet with the Sheets connector and dedupes by `gtask:<Task ID>`; no new Apps Script and no VPS needed. It never writes to the sheet.)
 
 ## Not yet specified
 
