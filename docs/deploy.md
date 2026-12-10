@@ -15,7 +15,13 @@ Nothing reaches the server without a valid Access token for this application. Ke
 
 ## 2. VPS
 
-Copy the repository to the VPS (the build needs `Dockerfile`, `compose.yaml` and `src/`). Create `.env` beside `compose.yaml`:
+The VPS needs no source code: CI publishes the image to `ghcr.io/hahn-kev-bot/ai-task-system` on every push to `main`. Make a folder (for example `~/aitasks`), download `compose.yaml` into it:
+
+```
+curl -fsSLO https://raw.githubusercontent.com/hahn-kev-bot/ai-task-system/main/compose.yaml
+```
+
+and create `.env` beside it:
 
 ```
 AITASKS_PERSON=kevin
@@ -23,6 +29,8 @@ AITASKS_ACCESS_TEAM=<your Zero Trust team name, the part before .cloudflareacces
 AITASKS_ACCESS_AUD=<the AUD tag>
 AITASKS_ACCESS_EMAILS=<your email, comma-separated if several>
 AITASKS_ACCESS_SYNC_CLIENT=<the service token's Client ID, ending in .access>
+# Optional: pin a release (for example 0.1.5) instead of following latest.
+# AITASKS_VERSION=latest
 ```
 
 `AITASKS_PERSON` must be the same on the VPS and the laptop. The laptop defaults to your Windows user name in lower case.
@@ -30,8 +38,11 @@ AITASKS_ACCESS_SYNC_CLIENT=<the service token's Client ID, ending in .access>
 Pick how the tunnel reaches the container (comments in `compose.yaml`), then:
 
 ```
-docker compose up -d --build
+docker compose pull
+docker compose up -d
 ```
+
+To update later, run the same two commands. To build from source instead, clone the repository and run `docker build -t ghcr.io/hahn-kev-bot/ai-task-system:latest .` before `docker compose up -d`.
 
 Open `https://tasks.<your domain>` on the phone. After the Access login you should see the UI, empty until the laptop first syncs.
 

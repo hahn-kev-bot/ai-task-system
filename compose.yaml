@@ -1,7 +1,8 @@
 # The VPS replica. Values come from a .env file beside this one: see docs/deploy.md.
 services:
   aitasks:
-    build: .
+    # Published by CI on every push to main. Update with: docker compose pull && docker compose up -d
+    image: ghcr.io/hahn-kev-bot/ai-task-system:${AITASKS_VERSION:-latest}
     restart: unless-stopped
     environment:
       AITASKS_PERSON: ${AITASKS_PERSON:?set AITASKS_PERSON, the same value the laptop uses}

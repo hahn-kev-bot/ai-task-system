@@ -11,6 +11,7 @@ An AI-managed task system for home and work. Claude is the main editor; the pers
 - `src/AiTasks.Host`: one program in two modes (`AITASKS_MODE`). `local`, the laptop: loopback only, serves Claude's MCP tools (`/mcp`), the UI's API (`/api`) and the UI (`wwwroot/index.html`, no build step), and starts syncs. `server`, the VPS: verifies a Cloudflare Access token on every request, serves the API, the UI and the sync endpoints (`/sync`), and has no MCP tools.
 - `tests/AiTasks.Tests`: tests against real SQLite files, including both modes of the host syncing with each other.
 - `src/AiTasks.Host/Desktop.cs`: the installed Windows app (tray icon, single instance, self-update), compiled only with `-p:Desktop=true`.
+- `docs/handoff-vps.md`: the checklist given to the agent that sets up the VPS.
 - `docs/deploy.md`: how the VPS replica, Cloudflare Access and the laptop's sync are set up.
 - `docs/install.md`: installing the laptop app, and how releases and updates work.
 - `spikes/`: throwaway code from planning. Leave it out of the solution.
