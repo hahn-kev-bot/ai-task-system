@@ -104,6 +104,18 @@ public static class Desktop
 
             using var icon = new NotifyIcon { Icon = DrawIcon(), Text = "AI Tasks", ContextMenuStrip = menu, Visible = true };
             icon.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) Open(url); };
+            // Say so once when an update is ready, rather than waiting for someone to open the menu.
+            string? announced = null;
+            using var watch = new System.Windows.Forms.Timer { Interval = 30_000 };
+            watch.Tick += (_, _) =>
+            {
+                if (update.Ready is not { } ready || ready == announced) return;
+                announced = ready;
+                icon.ShowBalloonTip(10_000, "AI Tasks " + ready + " is ready",
+                    "Click here to restart into it now. Otherwise it installs the next time the app starts.", ToolTipIcon.Info);
+            };
+            icon.BalloonTipClicked += (_, _) => update.RestartToUpdate?.Invoke();
+            watch.Start();
             app.Lifetime.ApplicationStopping.Register(Application.Exit);
             Application.Run();
         }) { IsBackground = true, Name = "tray" };
