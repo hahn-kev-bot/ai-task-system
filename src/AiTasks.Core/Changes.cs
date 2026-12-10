@@ -194,3 +194,59 @@ public class MarkTriagedChange(Guid entityId) : EditChange<InboxEntry>(entityId)
         return ValueTask.CompletedTask;
     }
 }
+
+// ---- model version 1: project workflows ----------------------------------------------
+
+/// <summary>Puts a project on a workflow at a stage, or takes it off (both null).</summary>
+public class SetProjectWorkflowChange(Guid entityId) : EditChange<Project>(entityId), ISelfNamedType<SetProjectWorkflowChange>
+{
+    public string? Workflow { get; init; }
+    public string? Stage { get; init; }
+
+    public override ValueTask ApplyChange(Project entity, IChangeContext context)
+    {
+        entity.Workflow = Workflow;
+        entity.Stage = Workflow is null ? null : Stage;
+        entity.StageSince = entity.Stage is null ? null : context.Commit.DateTime;
+        return ValueTask.CompletedTask;
+    }
+}
+
+public class SetProjectStageChange(Guid entityId) : EditChange<Project>(entityId), ISelfNamedType<SetProjectStageChange>
+{
+    public required string Stage { get; init; }
+
+    public override ValueTask ApplyChange(Project entity, IChangeContext context)
+    {
+        if (entity.Workflow is null || entity.Stage == Stage) return ValueTask.CompletedTask;
+        entity.Stage = Stage;
+        entity.StageSince = context.Commit.DateTime;
+        return ValueTask.CompletedTask;
+    }
+}
+
+public class SetProjectClientChange(Guid entityId) : EditChange<Project>(entityId), ISelfNamedType<SetProjectClientChange>
+{
+    public string? Client { get; init; }
+
+    public override ValueTask ApplyChange(Project entity, IChangeContext context)
+    {
+        entity.Client = Client;
+        return ValueTask.CompletedTask;
+    }
+}
+
+public class CreateProjectLinkChange(Guid entityId) : CreateChange<Link>(entityId), ISelfNamedType<CreateProjectLinkChange>
+{
+    public required Guid ProjectId { get; init; }
+    public required string Kind { get; init; }
+    public required string Url { get; init; }
+    public required string Label { get; init; }
+    public string? ExternalId { get; init; }
+
+    public override async ValueTask<Link> NewEntity(Commit commit, IChangeContext context) => new()
+    {
+        Id = EntityId, ProjectId = ProjectId, Kind = Kind, Url = Url, Label = Label, ExternalId = ExternalId,
+        DeletedAt = await context.IsObjectDeleted(ProjectId) ? commit.DateTime : null,
+    };
+}

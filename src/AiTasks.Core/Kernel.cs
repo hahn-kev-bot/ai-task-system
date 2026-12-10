@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using SIL.Harmony;
 using SIL.Harmony.Changes;
@@ -27,6 +28,8 @@ public static class Kernel
         services.AddDbContext<TasksDbContext>(o => o.UseSqlite($"Data Source={dbPath}"));
         services.AddCrdtData<TasksDbContext>(Configure);
         services.AddSingleton<ChangeSignal>();
+        // The host may register one with an override folder first.
+        services.TryAddSingleton(new Workflows());
         services.AddScoped<Board>();
         return services;
     }
@@ -85,6 +88,10 @@ public static class Kernel
             .Add<SetLinkStateChange>()
             .Add<CaptureChange>()
             .Add<MarkTriagedChange>()
+            .Add<SetProjectWorkflowChange>()
+            .Add<SetProjectStageChange>()
+            .Add<SetProjectClientChange>()
+            .Add<CreateProjectLinkChange>()
             .Add<DeleteChange<Area>>()
             .Add<DeleteChange<Project>>()
             .Add<DeleteChange<TaskItem>>()
@@ -113,7 +120,12 @@ public static class Kernel
                 .Change<DeleteChange<Project>>()
                 .Change<DeleteChange<TaskItem>>()
                 .Change<DeleteChange<Link>>()
-                .Change<DeleteChange<InboxEntry>>());
+                .Change<DeleteChange<InboxEntry>>())
+            .Add(1, "Project workflows", v => v
+                .Change<SetProjectWorkflowChange>()
+                .Change<SetProjectStageChange>()
+                .Change<SetProjectClientChange>()
+                .Change<CreateProjectLinkChange>());
         config.ObjectTypeListBuilder.DefaultAdapter()
             .Add<Area>()
             .Add<Project>(b => b.HasIndex(p => p.AreaId))
@@ -122,7 +134,11 @@ public static class Kernel
                 b.HasIndex(t => t.AreaId);
                 b.HasIndex(t => t.ProjectId);
             })
-            .Add<Link>(b => b.HasIndex(l => l.TaskId))
+            .Add<Link>(b =>
+            {
+                b.HasIndex(l => l.TaskId);
+                b.HasIndex(l => l.ProjectId);
+            })
             .Add<InboxEntry>();
     }
 }

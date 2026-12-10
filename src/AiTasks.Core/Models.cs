@@ -29,6 +29,13 @@ public class Project : IObjectBase<Project>
     public Guid Id { get; init; }
     public required Guid AreaId { get; init; }
     public required string Name { get; set; }
+    /// <summary>The workflow it follows, such as "consulting", or null for a plain list of tasks.</summary>
+    public string? Workflow { get; set; }
+    /// <summary>Where it is in its workflow: one of the workflow's stage names.</summary>
+    public string? Stage { get; set; }
+    public DateTimeOffset? StageSince { get; set; }
+    /// <summary>Who the work is for, as the person would say it.</summary>
+    public string? Client { get; set; }
     public DateTimeOffset? DeletedAt { get; set; }
 
     public Guid[] GetReferences() => [AreaId];
@@ -38,7 +45,11 @@ public class Project : IObjectBase<Project>
         if (id == AreaId) DeletedAt = commit.DateTime;
     }
 
-    public IObjectBase Copy() => new Project { Id = Id, AreaId = AreaId, Name = Name, DeletedAt = DeletedAt };
+    public IObjectBase Copy() => new Project
+    {
+        Id = Id, AreaId = AreaId, Name = Name, Workflow = Workflow, Stage = Stage, StageSince = StageSince,
+        Client = Client, DeletedAt = DeletedAt,
+    };
 }
 
 /// <summary>A Task in the glossary. Named TaskItem only because Task is taken in .NET.</summary>
@@ -72,11 +83,15 @@ public class TaskItem : IObjectBase<TaskItem>
     };
 }
 
-/// <summary>A reference to something that lives elsewhere. Holds where it is and what it is called, never a copy.</summary>
+/// <summary>
+/// A reference to something that lives elsewhere. Holds where it is and what it is called, never a copy.
+/// Belongs to a task, or to a project as a whole (its Drive folder, its proposal): exactly one of the two.
+/// </summary>
 public class Link : IObjectBase<Link>
 {
     public Guid Id { get; init; }
-    public required Guid TaskId { get; init; }
+    public Guid? TaskId { get; init; }
+    public Guid? ProjectId { get; init; }
     /// <summary>Free text so new kinds need no release: "email", "github-issue", "github-pr", "url", ...</summary>
     public required string Kind { get; init; }
     public required string Url { get; init; }
@@ -88,16 +103,16 @@ public class Link : IObjectBase<Link>
     public DateTimeOffset? StateCheckedAt { get; set; }
     public DateTimeOffset? DeletedAt { get; set; }
 
-    public Guid[] GetReferences() => [TaskId];
+    public Guid[] GetReferences() => TaskId is { } t ? [t] : ProjectId is { } p ? [p] : [];
 
     public void RemoveReference(Guid id, CommitBase commit)
     {
-        if (id == TaskId) DeletedAt = commit.DateTime;
+        if (id == TaskId || id == ProjectId) DeletedAt = commit.DateTime;
     }
 
     public IObjectBase Copy() => new Link
     {
-        Id = Id, TaskId = TaskId, Kind = Kind, Url = Url, Label = Label, ExternalId = ExternalId,
+        Id = Id, TaskId = TaskId, ProjectId = ProjectId, Kind = Kind, Url = Url, Label = Label, ExternalId = ExternalId,
         State = State, StateCheckedAt = StateCheckedAt, DeletedAt = DeletedAt,
     };
 }

@@ -16,6 +16,18 @@ _Avoid_: Context, workspace, category
 A grouping of tasks inside one area that Claude may create, merge or rename.
 _Avoid_: List, folder, epic
 
+**Workflow**:
+A way of running a kind of Project from start to finish, written as markdown: its Stages in order, the tasks each Stage brings, and what moves a Project on. The first is Consulting.
+_Avoid_: Template, process, pipeline (the pipeline is the view of Projects by Stage)
+
+**Stage**:
+Where a Project that follows a Workflow is now, such as Proposal or Delivery.
+_Avoid_: Status, phase, state (State belongs to a Task)
+
+**Client**:
+Who a Project's work is for, as the person would name them. A label, not a contact record.
+_Avoid_: Customer, account
+
 **Tag**:
 A free label on a task that cuts across projects.
 _Avoid_: Label, category

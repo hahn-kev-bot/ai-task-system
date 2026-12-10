@@ -8,6 +8,7 @@ An AI-managed task system for home and work. Claude is the main editor; the pers
 ## Layout
 
 - `src/AiTasks.Core`: entities, Harmony change types, and `Board`, the only read and write path. Every write names an `Actor`.
+- `src/AiTasks.Core/Workflows/*.md`: the Workflows projects can follow, embedded in the app. Only the `## Stage` headings (in order) and a stage's "Final." mean anything to code; the rest is instructions Claude reads. A same-named file in `<data>/workflows` overrides one on that machine only.
 - `src/AiTasks.Host`: one program in two modes (`AITASKS_MODE`). `local`, the laptop: loopback only, serves Claude's MCP tools (`/mcp`), the UI's API (`/api`) and the UI (`wwwroot/index.html`, no build step), and starts syncs. `server`, the VPS: verifies a Cloudflare Access token on every request, serves the API, the UI and the sync endpoints (`/sync`), and has no MCP tools.
 - `tests/AiTasks.Tests`: tests against real SQLite files, including both modes of the host syncing with each other.
 - `src/AiTasks.Host/Desktop.cs`: the installed Windows app (tray icon, single instance, self-update), compiled only with `-p:Desktop=true`.

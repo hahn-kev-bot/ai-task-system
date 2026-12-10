@@ -38,6 +38,8 @@ A locked architecture spec plus a defined MVP slice for the AI task system, read
 - [Prove the unattended runner on the laptop](issues/15-unattended-runners.md): assumed to work, not shown. A headless run reached Gmail, GitHub and a local MCP server; the Desktop scheduled task itself is untested.
 - [What Harmony gives us and where it stops](issues/05-harmony-fit.md): it supplies sync logic and per-commit attribution; we build the HTTP transport, one SQLite database per user, per-entity history and all of undo.
 
+- 2026-12-10, consulting projects: a Project can follow a Workflow and has a Stage, a Client and project-level links. The Consulting workflow is Lead, Scoping, Proposal, Agreed, Delivery, Handover, Closed, with Lost off the path; each project gets a Drive folder. No billing or hour tracking. Email capture comes from the person's work account only, through Google Tasks and the Apps Script that already writes their spreadsheet (not built yet).
+
 ## Not yet specified
 
 - What gets built next, and in what order: the VPS replica with sync and sign-in, the sweep and triage prompts, the change feed and undo, export. The MVP slice ticket decides this.

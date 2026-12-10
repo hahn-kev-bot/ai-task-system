@@ -16,8 +16,12 @@ public enum ActorKind
     Sweep,
 }
 
-/// <summary>Who or what is making a change. Stamped on every commit.</summary>
-public record Actor(ActorKind Kind, string PersonId, string? Run = null);
+/// <summary>Who or what is making a change, and optionally why. Stamped on every commit.</summary>
+public record Actor(ActorKind Kind, string PersonId, string? Run = null)
+{
+    /// <summary>Why this change was made, in a sentence, for whoever reads the history later.</summary>
+    public string? Note { get; init; }
+}
 
 public record TaskPatch
 {
@@ -57,7 +61,7 @@ public class ChangeSignal
 /// The only way to read or change tasks. Every write goes through <see cref="Commit"/>,
 /// which refuses to write without an actor: one action by one actor is one commit.
 /// </summary>
-public class Board(DataModel dataModel, ChangeSignal signal)
+public class Board(DataModel dataModel, ChangeSignal signal, Workflows workflows)
 {
     private const string ClientIdKey = "aitasks:clientId";
     private Guid? _clientId;
@@ -82,6 +86,7 @@ public class Board(DataModel dataModel, ChangeSignal signal)
         var metadata = new CommitMetadata { AuthorId = actor.PersonId, AuthorName = actor.PersonId };
         metadata["actor"] = actor.Kind.ToString().ToLowerInvariant();
         if (actor.Run is not null) metadata["run"] = actor.Run;
+        if (!string.IsNullOrWhiteSpace(actor.Note)) metadata["note"] = actor.Note.Trim();
         await dataModel.AddChanges(await ClientId(), changes, metadata);
         signal.Raise();
     }
@@ -169,6 +174,45 @@ public class Board(DataModel dataModel, ChangeSignal signal)
         await Commit(actor, new DeleteChange<Project>(id));
     }
 
+    // ---- project workflows ------------------------------------------------------------
+
+    /// <summary>Puts a project on a workflow, at its first stage unless another is named. Null takes it off.</summary>
+    public async Task<Project> SetProjectWorkflow(Actor actor, Guid id, string? workflow, string? stage = null)
+    {
+        await Require<Project>(id, "project");
+        if (string.IsNullOrWhiteSpace(workflow))
+        {
+            await Commit(actor, new SetProjectWorkflowChange(id));
+            return (await dataModel.GetLatest<Project>(id))!;
+        }
+        var flow = RequireWorkflow(workflow);
+        var target = stage is null ? flow.Stages.FirstOrDefault() : RequireStage(flow, stage);
+        await Commit(actor, new SetProjectWorkflowChange(id) { Workflow = flow.Name, Stage = target?.Name });
+        return (await dataModel.GetLatest<Project>(id))!;
+    }
+
+    public async Task<Project> SetProjectStage(Actor actor, Guid id, string stage)
+    {
+        var project = await Require<Project>(id, "project");
+        if (project.Workflow is null) throw new BoardException("That project follows no workflow. Set one first.");
+        var target = RequireStage(RequireWorkflow(project.Workflow), stage);
+        await Commit(actor, new SetProjectStageChange(id) { Stage = target.Name });
+        return (await dataModel.GetLatest<Project>(id))!;
+    }
+
+    public async Task<Project> SetProjectClient(Actor actor, Guid id, string? client)
+    {
+        var project = await Require<Project>(id, "project");
+        if (Blank(client) != project.Client) await Commit(actor, new SetProjectClientChange(id) { Client = Blank(client) });
+        return (await dataModel.GetLatest<Project>(id))!;
+    }
+
+    public Workflow RequireWorkflow(string name) => workflows.Find(name.Trim())
+        ?? throw new BoardException($"No workflow named {name}. Known: {string.Join(", ", workflows.All.Select(w => w.Name))}.");
+
+    private static WorkflowStage RequireStage(Workflow flow, string stage) => flow.Stage(stage.Trim())
+        ?? throw new BoardException($"The {flow.Name} workflow has no stage {stage}. Stages: {string.Join(", ", flow.Stages.Select(s => s.Name))}.");
+
     // ---- tasks -------------------------------------------------------------------
 
     public async Task<TaskItem> AddTask(Actor actor, string title, Guid areaId, Guid? projectId = null,
@@ -242,6 +286,20 @@ public class Board(DataModel dataModel, ChangeSignal signal)
         await Commit(actor, new CreateLinkChange(id)
         {
             TaskId = taskId, Kind = Clean(kind, "A link kind").ToLowerInvariant(), Url = url,
+            Label = Clean(label, "A link label"), ExternalId = Blank(externalId),
+        });
+        return (await dataModel.GetLatest<Link>(id))!;
+    }
+
+    /// <summary>Links a whole project, not one of its tasks, to something: its Drive folder, its proposal.</summary>
+    public async Task<Link> AddProjectLink(Actor actor, Guid projectId, string kind, string url, string label, string? externalId = null)
+    {
+        await Require<Project>(projectId, "project");
+        if (!Uri.TryCreate(url, UriKind.Absolute, out _)) throw new BoardException("A link needs an absolute URL.");
+        var id = Guid.NewGuid();
+        await Commit(actor, new CreateProjectLinkChange(id)
+        {
+            ProjectId = projectId, Kind = Clean(kind, "A link kind").ToLowerInvariant(), Url = url,
             Label = Clean(label, "A link label"), ExternalId = Blank(externalId),
         });
         return (await dataModel.GetLatest<Link>(id))!;

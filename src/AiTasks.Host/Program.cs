@@ -36,6 +36,8 @@ builder.WebHost.UseUrls(url);
 // Local mode refuses foreign Host headers (DNS rebinding). The server is reached by its public name.
 builder.Configuration["AllowedHosts"] = server ? "*" : "localhost;127.0.0.1";
 
+// Workflows ship with the app; a markdown file in <data>/workflows replaces or adds one on this machine.
+builder.Services.AddSingleton(new Workflows(Path.Combine(dataDir, "workflows")));
 builder.Services.AddAiTasks(Path.Combine(dataDir, "tasks.sqlite"));
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton(new PersonId(person));
@@ -95,9 +97,10 @@ app.Use(async (ctx, next) =>
 var me = new Actor(ActorKind.Person, person);
 var api = app.MapGroup("/api");
 
-api.MapGet("/board", async (Board board, SyncStatus status) => new
+api.MapGet("/board", async (Board board, Workflows workflows, SyncStatus status) => new
 {
     person,
+    workflows = workflows.All.ToDictionary(w => w.Name, w => w.Stages.Select(s => new { s.Name, s.Final })),
     areas = await board.Areas(),
     projects = await board.Projects(),
     tasks = await board.Tasks(),

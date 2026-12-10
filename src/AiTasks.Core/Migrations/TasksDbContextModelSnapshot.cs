@@ -99,6 +99,9 @@ namespace AiTasks.Core.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<Guid?>("ProjectId")
+                        .HasColumnType("TEXT");
+
                     b.Property<Guid?>("SnapshotId")
                         .HasColumnType("TEXT");
 
@@ -108,7 +111,7 @@ namespace AiTasks.Core.Migrations
                     b.Property<DateTimeOffset?>("StateCheckedAt")
                         .HasColumnType("TEXT");
 
-                    b.Property<Guid>("TaskId")
+                    b.Property<Guid?>("TaskId")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Url")
@@ -116,6 +119,8 @@ namespace AiTasks.Core.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ProjectId");
 
                     b.HasIndex("SnapshotId")
                         .IsUnique();
@@ -134,6 +139,9 @@ namespace AiTasks.Core.Migrations
                     b.Property<Guid>("AreaId")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Client")
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTimeOffset?>("DeletedAt")
                         .HasColumnType("TEXT");
 
@@ -142,6 +150,15 @@ namespace AiTasks.Core.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<Guid?>("SnapshotId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Stage")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset?>("StageSince")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Workflow")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");

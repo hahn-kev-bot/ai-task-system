@@ -8,7 +8,7 @@ namespace AiTasks.Host;
 
 /// <summary>What Claude can do to the board. Every tool is one commit attributed to Claude.</summary>
 [McpServerToolType]
-public class TaskTools(Board board, PersonId person, IHttpContextAccessor http)
+public class TaskTools(Board board, Workflows workflows, PersonId person, IHttpContextAccessor http)
 {
     public const string Instructions = """
         This is the person's task system. You are its main editor: they talk, you keep it organised.
@@ -26,6 +26,11 @@ public class TaskTools(Board board, PersonId person, IHttpContextAccessor http)
 
         The inbox holds text the person captured without deciding anything. To triage an entry, turn it
         into tasks or changes to existing tasks, then mark it triaged. Leave an entry you cannot make sense of.
+
+        A project may follow a workflow (see list_workflows), such as consulting for a client engagement.
+        Then it has a stage, and the workflow's markdown says what each stage holds, which tasks to add on
+        entering it, and what moves it on. Follow it. Things that belong to the whole project rather than
+        one task (its Drive folder, a proposal, the thread that started it) are project links.
 
         Call board_overview first in a conversation to learn the area and project names and ids.
         """;
@@ -62,8 +67,12 @@ public class TaskTools(Board board, PersonId person, IHttpContextAccessor http)
                 a.Id, a.Name,
                 openTasks = tasks.Count(t => t.AreaId == a.Id),
                 looseTasks = tasks.Count(t => t.AreaId == a.Id && t.ProjectId is null),
-                projects = projects.Where(p => p.AreaId == a.Id)
-                    .Select(p => new { p.Id, p.Name, openTasks = tasks.Count(t => t.ProjectId == p.Id) }),
+                projects = projects.Where(p => p.AreaId == a.Id).Select(p => new
+                {
+                    p.Id, p.Name, p.Client, p.Workflow, p.Stage,
+                    daysInStage = p.StageSince is { } since ? (int?)(DateTimeOffset.UtcNow - since).TotalDays : null,
+                    openTasks = tasks.Count(t => t.ProjectId == p.Id),
+                }),
             }),
             tags = tasks.SelectMany(t => t.Tags).Distinct().Order(),
             inboxWaiting = (await board.Inbox()).Count,
@@ -156,6 +165,63 @@ public class TaskTools(Board board, PersonId person, IHttpContextAccessor http)
         return new { deleted = projectId };
     });
 
+    [McpServerTool(Name = "list_workflows", ReadOnly = true)]
+    [Description("The workflows a project can follow, with their stages in order.")]
+    public Task<string> ListWorkflows() => Run(() => Task.FromResult(workflows.All.Select(w => new
+    {
+        w.Name, stages = w.Stages.Select(s => s.Final ? s.Name + " (final)" : s.Name),
+    })));
+
+    [McpServerTool(Name = "get_workflow", ReadOnly = true)]
+    [Description("A workflow's full text: how to run it, and each stage's checklist and exit signal.")]
+    public Task<string> GetWorkflow(string name) => Run(() => Task.FromResult(board.RequireWorkflow(name).Text));
+
+    [McpServerTool(Name = "project_details", ReadOnly = true)]
+    [Description("One project: client, workflow and stage with that stage's instructions, its project links and its open tasks.")]
+    public Task<string> ProjectDetails([Description("Project id")] Guid projectId) => Run(async () =>
+    {
+        var p = (await board.Projects()).FirstOrDefault(x => x.Id == projectId)
+            ?? throw new BoardException($"No project with id {projectId}.");
+        return new
+        {
+            p.Id, p.Name, p.AreaId, p.Client, p.Workflow, p.Stage, p.StageSince,
+            stageInstructions = p.Workflow is { } w && p.Stage is { } s ? board.RequireWorkflow(w).Stage(s)?.Text : null,
+            links = (await board.Links()).Where(l => l.ProjectId == p.Id).Select(View),
+            openTasks = (await board.Tasks()).Where(t => t.ProjectId == p.Id).Select(t => new { t.Id, t.Title, t.State, t.Due, t.Tags }),
+        };
+    });
+
+    [McpServerTool(Name = "set_project_workflow")]
+    [Description("Put a project on a workflow, at its first stage unless you name one. Returns the stage's instructions: follow them. Pass an empty workflow to take the project off its workflow (ask first).")]
+    public Task<string> SetProjectWorkflow([Description("Project id")] Guid projectId,
+        [Description("Workflow name, such as consulting")] string workflow,
+        [Description("Stage to start at; the first stage if omitted")] string? stage = null) => Run(async () =>
+        Staged(await board.SetProjectWorkflow(Actor, projectId, workflow, stage)));
+
+    [McpServerTool(Name = "set_project_stage")]
+    [Description("Move a project to another stage of its workflow. Say why. Returns the new stage's instructions: add its checklist tasks the project lacks.")]
+    public Task<string> SetProjectStage([Description("Project id")] Guid projectId, string stage,
+        [Description("The evidence for the move, in one sentence: \"Client replied accepting the proposal\"")] string reason) => Run(async () =>
+        Staged(await board.SetProjectStage(Actor with { Note = reason }, projectId, stage)));
+
+    [McpServerTool(Name = "set_project_client")]
+    [Description("Record who a project's work is for. An empty string clears it.")]
+    public Task<string> SetProjectClient([Description("Project id")] Guid projectId, string client) => Run(async () =>
+    {
+        var p = await board.SetProjectClient(Actor, projectId, client);
+        return new { p.Id, p.Client };
+    });
+
+    [McpServerTool(Name = "add_project_link")]
+    [Description("Link a whole project to something that lives elsewhere: its Drive folder (kind drive-folder), a document (doc), the email thread that started it (email). Store a reference only.")]
+    public Task<string> AddProjectLink(
+        [Description("Project id")] Guid projectId,
+        [Description("drive-folder, doc, email, github-repo, url, or another short kind")] string kind,
+        [Description("Absolute URL that opens it")] string url,
+        [Description("What it is called")] string label,
+        [Description("The other system's own id, when it has one: a Drive file id, a Gmail thread id")] string? externalId = null)
+        => Run(async () => View(await board.AddProjectLink(Actor, projectId, kind, url, label, externalId)));
+
     [McpServerTool(Name = "create_area")]
     [Description("Create a top-level area such as Home or Work. Areas belong to the person: only when they ask for one.")]
     public Task<string> CreateArea(string name) => Run(async () =>
@@ -219,6 +285,12 @@ public class TaskTools(Board board, PersonId person, IHttpContextAccessor http)
         tags = t.Tags.Count > 0 ? t.Tags : null,
         t.CreatedAt, t.CompletedAt,
         links = links.Select(View).ToArray() is { Length: > 0 } l ? l : null,
+    };
+
+    private object Staged(Project p) => new
+    {
+        p.Id, p.Name, p.Workflow, p.Stage, p.StageSince,
+        stageInstructions = p.Workflow is { } w && p.Stage is { } s ? board.RequireWorkflow(w).Stage(s)?.Text : null,
     };
 
     private static object View(Link l) => new { l.Id, l.Kind, l.Label, l.Url, l.ExternalId, l.State, l.StateCheckedAt };
