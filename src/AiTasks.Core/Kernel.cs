@@ -31,6 +31,7 @@ public static class Kernel
         // The host may register one with an override folder first.
         services.TryAddSingleton(new Workflows());
         services.AddScoped<Board>();
+        services.AddScoped<ActivityFeed>();
         return services;
     }
 

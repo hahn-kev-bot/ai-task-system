@@ -160,4 +160,24 @@ public sealed class BoardTests : IAsyncLifetime
         Assert.Equal(task.Id, Assert.Single(found).TaskId);
         Assert.Empty(await _board.LinksByExternalId([]));
     }
+
+    [Fact]
+    public async Task Activity_reads_commits_back_newest_first_with_who_and_why()
+    {
+        var work = await _board.CreateArea(Me, "Work");
+        var task = await _board.AddTask(Me, "Send the proposal", work.Id);
+        await _board.UpdateTask(Sweep with { Note = "It was waiting on the draft." }, task.Id,
+            new TaskPatch { Due = new DateOnly(2026, 12, 18), AddTags = ["writing"] });
+        await _board.UpdateTask(Me, task.Id, new TaskPatch { State = TaskState.Completed });
+
+        var feed = _services.CreateScope().ServiceProvider.GetRequiredService<ActivityFeed>();
+        var items = await feed.Recent();
+
+        Assert.Equal("Checked off “Send the proposal”", Assert.Single(items[0].Lines));
+        Assert.Equal("person", items[0].Actor);
+        Assert.Equal("sweep", items[1].Actor);
+        Assert.Equal("It was waiting on the draft.", items[1].Note);
+        Assert.Equal(["Set “Send the proposal” due Fri 18 Dec", "Tagged “Send the proposal” writing"], items[1].Lines);
+        Assert.Equal("Created the area Work", Assert.Single(items[^1].Lines));
+    }
 }

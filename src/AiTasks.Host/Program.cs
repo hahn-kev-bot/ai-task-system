@@ -110,6 +110,9 @@ api.MapGet("/board", async (Board board, Workflows workflows, SyncStatus status)
     sync = status.Enabled ? status : null,
 });
 
+// Read-only history, newest first: who changed what. Undo is not here yet.
+api.MapGet("/activity", async (ActivityFeed feed, int? limit) => await feed.Recent(limit ?? 60));
+
 api.MapPost("/tasks/{id:guid}/state", async (Guid id, StateRequest body, Board board) =>
     await board.UpdateTask(me, id, new TaskPatch { State = body.State }));
 

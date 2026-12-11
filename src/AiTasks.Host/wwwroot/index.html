@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#f3f1ec">
 <title>AI Tasks</title>
 <style>
@@ -147,55 +147,143 @@
                  padding: .1rem 0; overflow-wrap: anywhere; }
   .stage-col a:hover span { text-decoration: underline; text-underline-offset: 3px; }
 
-  /* ---- phone ---- */
-  .topbar { display: none; }
-  .scrim { display: none; }
+  /* ---- activity (both shells) ---- */
+  .feed-lines { margin: 0; padding: 0; list-style: none; display: grid; gap: .15rem; overflow-wrap: anywhere; }
+  .feed-note { font-size: .87rem; color: #3f3c36; margin-top: .3rem; }
+  .feed-by { font-size: .82rem; color: var(--muted); margin-top: .25rem; }
+  .feed-more { border: 0; background: none; padding: .1rem 0; font-size: .85rem; font-weight: 650; text-decoration: underline;
+               text-underline-offset: 3px; color: var(--ink); justify-self: start; }
+
+  /* ---- phone shell: pivots, the dock and the menu sheet. Desktop never shows it. ---- */
+  #phone { display: none; }
   @media (max-width: 52rem) {
-    .app { grid-template-columns: 1fr; align-content: start; }
-    .btn.primary:disabled:hover { background: var(--ink); }
-    .topbar { display: flex; align-items: center; gap: .7rem; position: sticky; top: 0; z-index: 5; background: var(--side);
-              border-bottom: 2px solid var(--line); padding: .55rem .8rem; }
-    .topbar .where-now { display: flex; align-items: center; gap: .55rem; font-weight: 700; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    #top-due .badge { text-decoration: none; }
-    .topbar .where-now .tile svg.i { width: .95rem; height: .95rem; }
-    .icon-btn { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border: 2px solid var(--line);
-                border-radius: 10px; background: #fff; }
-    aside { position: fixed; inset: 0 auto 0 0; width: min(19rem, 86vw); z-index: 20; transform: translateX(-105%);
-            transition: transform .28s cubic-bezier(.2, .8, .2, 1); visibility: hidden; }
-    .open aside { transform: none; visibility: visible; }
-    .scrim { display: block; position: fixed; inset: 0; background: rgb(18 18 18 / .35); z-index: 15; opacity: 0;
-             pointer-events: none; transition: opacity .28s; }
-    .open .scrim { opacity: 1; pointer-events: auto; }
-    main { padding: 1rem .8rem 3rem; gap: 1rem; }
-    .head { padding: 1rem; gap: .9rem; }
-    .tile.big { width: 2.9rem; height: 2.9rem; font-size: 1.3rem; }
-    .head-top { flex-wrap: nowrap; gap: .8rem; }
-    .head-title { flex-basis: 0; }
-    .head-top .head-links { display: none; }
-    .head .mobile-links { display: flex; }
-    .panel { padding: .9rem 1rem .4rem; }
-    form.capture .btn span { display: none; }
-    .pipeline.stages { display: flex; flex-wrap: wrap; gap: .4rem; }
-    .pipeline.stages .stage-col { min-height: 0; padding: .2rem .55rem; border-radius: 8px; }
-    .pipeline.stages .stage-col h3 { margin: 0; }
-    .pipeline.stages .stage-col.filled { background: var(--ink); }
-    .pipeline.stages .stage-col.filled h3 { color: #fff; }
-    .pipeline.stages .stage-col .pill { display: none; }
-    form.capture .btn { padding: .45rem .8rem; }
+    html, body { overflow: hidden; background: var(--ink); }
+    .app { display: none; }
+    #phone { display: flex; flex-direction: column; position: fixed; top: 0; left: 0; right: 0; margin: 0 auto; max-width: 40rem;
+             height: var(--vh, 100dvh); overflow: hidden; background: var(--bg, var(--ground)); transition: background-color .3s;
+             padding-top: env(safe-area-inset-top); }
   }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  #ph-stage { flex: 1; display: flex; min-height: 0; }
+  .p-scr { flex: 1; display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+  .p-hd { flex: none; padding: .75rem 0 .35rem 1rem; overflow: hidden; display: flex; flex-direction: column; gap: .25rem; }
+  .p-crumb { font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; display: flex; gap: .45rem;
+             align-items: center; min-height: 1.25rem; padding-right: 1rem; }
+  .p-crumb .tile { width: 1.35rem; height: 1.35rem; font-size: .68rem; letter-spacing: 0; }
+  .p-tl { display: flex; gap: 1.25rem; white-space: nowrap; font-size: 2.75rem; font-weight: 750; letter-spacing: -.035em;
+          line-height: 1.08; will-change: transform; }
+  .p-tl > span { flex: none; cursor: pointer; }
+  .p-tl.one { white-space: normal; font-size: 1.85rem; line-height: 1.15; padding-right: 1rem; overflow-wrap: anywhere; }
+  .p-tl sup { font-size: .72rem; letter-spacing: 0; vertical-align: 1.6rem; margin-left: .2rem; }
+  .p-tl sup.badge::before { display: none; }
+  .p-tl sup.count { background: var(--ink); color: #fff; border-radius: 7px; padding: 0 .4rem; font-weight: 750; }
+  .p-stg { display: flex; gap: .3rem; overflow-x: auto; padding: .1rem 1rem .1rem 0; scrollbar-width: none; }
+  .p-stg span { border: 2px solid var(--ink); border-radius: 9px; padding: 0 .55rem; font-size: .75rem; font-weight: 700;
+                background: #fff; white-space: nowrap; }
+  .p-stg span.cur { background: var(--ink); color: #fff; }
+  .p-pager { flex: 1; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none;
+             overscroll-behavior-x: contain; }
+  .p-pager::-webkit-scrollbar, .p-stg::-webkit-scrollbar { display: none; }
+  .p-page { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; display: flex; min-height: 0; }
+  .p-sc { flex: 1; min-width: 0; overflow-y: auto; padding: .4rem .75rem .9rem; display: flex; flex-direction: column; gap: .5rem;
+          overscroll-behavior-y: contain; }
+  .p-lab { font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; padding: .5rem .25rem 0; flex: none; }
+  .p-lab.late { color: var(--red); }
+  .p-row, .p-card { flex: none; background: #fff; border: 2.5px solid var(--line); border-radius: 14px; padding: .65rem .75rem; }
+  .p-row { display: flex; gap: .75rem; align-items: flex-start; }
+  .p-row .check { position: relative; }
+  .p-row .check::before { content: ""; position: absolute; inset: -.7rem; }
+  .p-tx { flex: 1; min-width: 0; display: block; border: 0; background: none; padding: 0; text-align: left; }
+  .p-tx b { font-weight: 600; display: block; overflow-wrap: anywhere; }
+  .p-row.done .p-tx b { text-decoration: line-through; color: var(--muted); }
+  .p-meta { display: flex; flex-wrap: wrap; gap: .15rem .6rem; align-items: center; font-size: .82rem; color: var(--muted); margin-top: .1rem; }
+  .p-meta svg { width: .85rem; height: .85rem; }
+  .p-card { display: grid; gap: .2rem; }
+  .p-card h3 { margin: 0; font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .p-card a { display: flex; gap: .5rem; align-items: center; min-height: 2.4rem; font-weight: 600; text-decoration: none; }
+  .p-card a svg { width: 1rem; height: 1rem; }
+  .p-empty { padding: 1.2rem .4rem; color: var(--muted); font-weight: 600; flex: none; }
+  .p-note { flex: none; margin: 0 .5rem; padding: .35rem .7rem; border: 2px solid var(--red); border-radius: 10px; background: #fff;
+            color: var(--red); font-size: .85rem; font-weight: 650; }
+  .p-note:empty { display: none; }
+  /* The two switches in the menu: where the titles sit, and which way lists run. */
+  .hd-bottom .p-scr { flex-direction: column-reverse; }
+  .hd-bottom .p-hd { padding: .3rem 0 .25rem 1rem; }
+  .hd-bottom .p-stg { order: 0; } .hd-bottom .p-crumb { order: 1; } .hd-bottom .p-tl { order: 2; }
+  .list-up .p-sc { flex-direction: column-reverse; }
+  .hd-bottom:not(.list-up) .p-sc > :first-child { margin-top: auto; }
+
+  #dock { flex: none; margin: .4rem .5rem calc(.4rem + env(safe-area-inset-bottom)); background: var(--ink); border-radius: 22px;
+          padding: .45rem; display: flex; gap: .4rem; align-items: center; position: relative; z-index: 5; }
+  #dock .d-btn { width: 2.75rem; height: 2.75rem; border-radius: 15px; border: 0; background: #2b2b2b; color: #fff; display: grid;
+                 place-items: center; flex: none; position: relative; }
+  #dock .d-btn.on { background: var(--butter); color: var(--ink); }
+  #dock .d-btn .dot { position: absolute; top: .3rem; right: .3rem; width: .55rem; height: .55rem; border-radius: 50%; background: var(--red);
+                      border: 1.5px solid #2b2b2b; }
+  #dock .d-field { flex: 1; min-width: 0; height: 2.75rem; border: 0; border-radius: 15px; background: #fff; padding: 0 .9rem;
+                   color: #6d685f; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #dock .d-field.ok { background: var(--butter); color: var(--ink); font-weight: 700; }
+  #dock.compose { flex-direction: column; align-items: stretch; }
+  #dock textarea { font: inherit; font-size: 1rem; border: 0; border-radius: 15px; padding: .6rem .75rem; min-height: 5.2rem;
+                   max-height: 38vh; resize: none; color: var(--ink); background: #fff; }
+  #dock textarea:focus-visible { outline: none; }
+  #dock .d-row { display: flex; gap: .4rem; align-items: center; }
+  #dock .d-ctx { flex: 1; min-width: 0; color: #cfcac0; font-size: .75rem; line-height: 1.25; }
+  #dock .d-ctx.err { color: #ffb4ab; }
+  #dock .d-cancel { height: 2.75rem; border: 0; border-radius: 12px; background: #2b2b2b; color: #f3f1ec; padding: 0 .9rem; font-weight: 700; }
+  #dock .d-send { height: 2.75rem; border: 0; border-radius: 12px; background: var(--butter); color: var(--ink); padding: 0 1rem;
+                  font-weight: 800; display: flex; gap: .4rem; align-items: center; }
+  #dock .d-send:disabled { opacity: .6; }
+
+  /* The menu covers the dock: its own black bar takes the dock's place, with close where the menu button was. */
+  #ph-scrim { position: absolute; inset: 0; background: rgb(18 18 18 / .35); z-index: 6; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  #ph-sheet { position: absolute; left: .5rem; right: .5rem; bottom: calc(.4rem + env(safe-area-inset-bottom)); z-index: 7;
+              max-height: calc(100% - 3.5rem); display: flex; flex-direction: column; gap: .4rem;
+              transform: translateY(1.5rem); opacity: 0; pointer-events: none; visibility: hidden;
+              transition: transform .22s cubic-bezier(.2, .8, .2, 1), opacity .2s, visibility .2s; }
+  .menu #ph-scrim, .menu #ph-sheet { opacity: 1; pointer-events: auto; transform: none; visibility: visible; }
+  .s-card { background: #fff; border: 2.5px solid var(--line); border-radius: 22px; padding: .6rem 0 .5rem; display: flex; flex-direction: column;
+            min-height: 0; overflow: hidden; }
+  .s-card .p-hd { padding: .1rem 0 .3rem .9rem; }
+  .s-card .p-tl { font-size: 2rem; }
+  .s-card .p-sc { padding: .1rem .6rem .2rem; gap: 0; }
+  .s-card .p-scr, .s-card .p-pager { flex: 1 1 auto; }
+  .s-row { display: flex; align-items: center; gap: .6rem; width: 100%; min-height: 3rem; border: 0; border-bottom: 1.5px solid var(--rule);
+           background: none; padding: .3rem .3rem; text-align: left; font-weight: 650; flex: none; }
+  .s-row:last-child { border-bottom: 0; }
+  .s-row[aria-current="page"] { background: var(--ink); color: #fff; border-radius: 10px; }
+  .s-row .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .s-row .when { font-size: .8rem; color: var(--muted); }
+  .s-row[aria-current="page"] .when { color: #d8d5cd; }
+  .s-row .badge::before, .s-bar .badge::before { display: none; }
+  .s-row.all { color: var(--muted); font-weight: 700; }
+  .s-foot { padding: .5rem .9rem 0; border-top: 1.5px solid var(--rule); display: grid; gap: .45rem; flex: none; }
+  .s-bar { flex: none; background: var(--ink); border-radius: 22px; padding: .45rem; display: flex; gap: .35rem; align-items: center; }
+  .s-bar .s-go { flex: 1; min-width: 0; height: 2.75rem; border: 0; border-radius: 13px; background: #2b2b2b; color: #f3f1ec;
+                 font-weight: 750; font-size: .92rem; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: .3rem; padding: 0 .3rem; }
+  .s-bar .s-go[aria-current="page"] { background: #fff; color: var(--ink); }
+  .s-bar .badge { font-size: .7rem; padding: 0 .3rem; }
+  .s-bar .count { font-size: .75rem; color: #cfcac0; }
+  .s-bar .d-btn { width: 2.75rem; height: 2.75rem; border-radius: 15px; border: 0; background: var(--butter); color: var(--ink);
+                  display: grid; place-items: center; flex: none; }
+  .s-sync { font-size: .78rem; color: var(--muted); display: flex; gap: .4rem; align-items: center; }
+  .s-sync .dot { width: .5rem; height: .5rem; border-radius: 50%; background: #3a9a5b; flex: none; }
+  .s-sync.err { color: var(--red); } .s-sync.err .dot { background: var(--red); } .s-sync.off .dot { background: #b3ada1; }
+  .s-set { display: grid; grid-template-columns: auto 1fr; gap: .4rem .6rem; align-items: center; font-size: .85rem; font-weight: 650; }
+  .s-seg { display: flex; border: 2px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .s-seg button { flex: 1; border: 0; background: #fff; min-height: 2.5rem; font-size: .85rem; font-weight: 700; }
+  .s-seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
+<div id="phone">
+  <div id="ph-stage"></div>
+  <div class="p-note" id="ph-note" role="status"></div>
+  <div id="ph-scrim"></div>
+  <div id="ph-sheet" role="dialog" aria-label="Menu"></div>
+  <div id="dock"></div>
+</div>
 <div class="app" id="app">
-  <header class="topbar">
-    <button class="icon-btn" id="menu" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="side">
-      <svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-    </button>
-    <span class="where-now" id="where-now">AI Tasks</span>
-    <span id="top-due"></span>
-  </header>
-  <div class="scrim" id="scrim"></div>
   <aside id="side" aria-label="Navigation">
     <div class="brand"><span class="tile" data-tone="sky">AI</span>AI Tasks</div>
     <nav id="nav"></nav>
@@ -226,6 +314,10 @@ const ICON = {
   doc: '<path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4"/>',
   mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><path d="m4 6.5 8 6 8-6"/>',
   link: '<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/>',
+  pulse: '<path d="M3.5 12h4l3-7 3 14 3-7h4"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  back: '<path d="M15 6l-6 6 6 6"/>',
 };
 const GOOGLE_G = '<path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>'
   + '<path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>'
@@ -233,6 +325,7 @@ const GOOGLE_G = '<path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85
   + '<path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>';
 
 let data = null;
+let activity = [];
 let loadError = null;
 const justDone = new Set();   // completed here, kept visible until the next reload so a slip can be undone
 let draft = '';
@@ -247,9 +340,17 @@ async function call(path, body) {
   return json;
 }
 
-async function load() {
-  try { data = await call('/api/board'); loadError = null; }
+// quiet: a background refresh, which waits while the person is mid-swipe, typing or in the menu.
+async function load({ quiet = false } = {}) {
+  try {
+    const [board, feed] = await Promise.all([call('/api/board'), call('/api/activity').catch(() => null)]);
+    // The board lists open tasks only; one checked off here stays (struck through) until the page reloads.
+    const ids = new Set(board.tasks.map(t => t.id));
+    board.tasks.push(...(data?.tasks || []).filter(t => justDone.has(t.id) && !ids.has(t.id)));
+    data = board; if (feed) activity = feed; loadError = null;
+  }
   catch (e) { loadError = e.message; }
+  if (quiet && isPhone() && phoneBusy()) { renderSync(); return; }
   if (data) render(); else renderSync();
 }
 
@@ -298,27 +399,31 @@ const tile = (thing, size = '') => el('span', { className: 'tile ' + size, textC
 
 function route() {
   const [kind, id] = location.hash.replace(/^#\/?/, '').split('/');
-  if (kind === 'inbox') return { kind };
+  if (kind === 'inbox' || kind === 'activity') return { kind };
   if (kind === 'area' && data?.areas.some(a => a.id === id)) return { kind, id };
   if (kind === 'project' && data?.projects.some(p => p.id === id)) return { kind, id };
+  if (kind === 'task' && data?.tasks.some(t => t.id === id)) return { kind, id };
   return { kind: 'due' };
 }
-const href = (r) => r.kind === 'due' ? '#due' : r.kind === 'inbox' ? '#inbox' : `#${r.kind}/${r.id}`;
+const href = (r) => ['due', 'inbox', 'activity'].includes(r.kind) ? '#' + r.kind : `#${r.kind}/${r.id}`;
 
 // ---- render -------------------------------------------------------------------------
 
+const phoneMQ = matchMedia('(max-width: 52rem)');
+const isPhone = () => phoneMQ.matches;
+
 function render() {
-  renderNav();
   renderSync();
-  const r = route();
-  const view = r.kind === 'inbox' ? inboxView() : r.kind === 'area' ? areaView(areaOf(r.id))
+  if (isPhone()) { renderPhone(); return; }
+  renderNav();
+  let r = route();
+  if (r.kind === 'task') { const t = data.tasks.find(x => x.id === r.id); r = t.projectId ? { kind: 'project', id: t.projectId } : { kind: 'area', id: t.areaId }; }
+  const view = r.kind === 'inbox' ? inboxView() : r.kind === 'activity' ? activityView() : r.kind === 'area' ? areaView(areaOf(r.id))
     : r.kind === 'project' ? projectView(projectOf(r.id)) : dueView();
   const focused = document.activeElement?.id === 'capture-text';
   $('main').replaceChildren(...view);
   const thing = r.kind === 'area' ? areaOf(r.id) : r.kind === 'project' ? projectOf(r.id) : null;
-  document.title = thing ? thing.name : r.kind === 'inbox' ? 'Inbox' : 'Due now';
-  $('where-now').replaceChildren(thing ? tile(thing) : el('span', { className: 'tile', dataset: { tone: r.kind === 'inbox' ? 'butter' : 'sky' } },
-    svg(r.kind === 'inbox' ? ICON.inbox : ICON.due)), document.title);
+  document.title = thing ? thing.name : r.kind === 'inbox' ? 'Inbox' : r.kind === 'activity' ? 'Activity' : 'Due now';
   if (focused) { const t = $('capture-text'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
 }
 
@@ -336,9 +441,8 @@ function renderNav() {
   const now = tasks.filter(t => t.due && daysUntil(t.due) <= 0).length;
   const groups = [el('div', { className: 'nav-group' }, el('ul', {},
     navItem({ kind: 'due' }, svg(ICON.due), 'Due now', late || now, late > 0),
+    navItem({ kind: 'activity' }, svg(ICON.pulse), 'Activity'),
     navItem({ kind: 'inbox' }, svg(ICON.inbox), 'Inbox', data.inbox.length)))];
-  $('top-due').replaceChildren(late && route().kind !== 'due'
-    ? el('a', { className: 'badge', href: '#due', textContent: late, ariaLabel: `${late} overdue. Show Due now.` }) : '');
   for (const a of data.areas) {
     const projects = data.projects.filter(p => p.areaId === a.id
       && (live(p) || tasks.some(t => t.projectId === p.id)));
@@ -410,19 +514,27 @@ function googleLink(l) {
   return a;
 }
 
-function taskRow(t, { showWhere = false } = {}) {
-  const done = t.state === 'completed';
-  const box = el('input', { type: 'checkbox', className: 'check', checked: done, ariaLabel: 'Done: ' + t.title });
+// The only edit the UI makes to a task. `after` runs once the server has it.
+function checkbox(t, after, label = 'Done: ' + t.title) {
+  const box = el('input', { type: 'checkbox', className: 'check', checked: t.state === 'completed', ariaLabel: label });
   box.onchange = async () => {
     box.disabled = true;
     try {
       const updated = await call(`/api/tasks/${t.id}/state`, { state: box.checked ? 'completed' : 'needsAction' });
       Object.assign(t, updated, { completedAt: updated.completedAt ?? null });
       box.checked ? justDone.add(t.id) : justDone.delete(t.id);
-      render();
+      after(box.checked);
     } catch (e) { box.checked = !box.checked; loadError = 'Not saved: ' + e.message; renderSync(); }
     box.disabled = false;
   };
+  return box;
+}
+const fromGoogle = (t) => data.links.filter(l => l.taskId === t.id && l.externalId?.startsWith('gtask:'));
+const gMark = () => { const s = svg(GOOGLE_G, ''); s.setAttribute('viewBox', '0 0 48 48'); return s; };
+
+function taskRow(t, { showWhere = false } = {}) {
+  const done = t.state === 'completed';
+  const box = checkbox(t, () => load());
   const p = t.projectId && projectOf(t.projectId);
   const where = showWhere ? (p ? el('a', { className: 'where', href: href({ kind: 'project', id: p.id }) }, tile(p, 'sm'), p.name)
     : el('a', { className: 'where', href: href({ kind: 'area', id: t.areaId }) }, tile(areaOf(t.areaId), 'sm'), areaOf(t.areaId)?.name)) : null;
@@ -542,21 +654,357 @@ function projectView(p) {
   return out;
 }
 
-// ---- phone navigation ---------------------------------------------------------------
+// ---- activity: the change history, read-only ------------------------------------------
 
-function setMenu(openNow) {
-  $('app').classList.toggle('open', openNow);
-  $('menu').setAttribute('aria-expanded', String(openNow));
-  if (openNow) $('nav').querySelector('[aria-current="page"]')?.focus();
+function who(i) {
+  if (i.actor === 'person') return i.author && i.author !== data.person ? i.author : 'You';
+  return { claude: 'Claude', triage: 'Claude, sorting the inbox', sweep: 'Claude\'s sweep' }[i.actor] || i.actor;
 }
-$('menu').onclick = () => setMenu(true);
-$('scrim').onclick = () => setMenu(false);
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('app').classList.contains('open')) { setMenu(false); $('menu').focus(); } });
-window.addEventListener('hashchange', () => { setMenu(false); if (data) { render(); window.scrollTo(0, 0); } });
+function dayOf(iso) {
+  const d = new Date(iso); d.setHours(0, 0, 0, 0);
+  const n = Math.round((today() - d) / 864e5);
+  return n === 0 ? 'Today' : n === 1 ? 'Yesterday' : d.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+}
+const clock = (iso) => new Date(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+
+function feedBody(i) {
+  const shown = i.lines.slice(0, 4);
+  const list = el('ul', { className: 'feed-lines' }, ...shown.map(l => el('li', { textContent: l })));
+  const out = [list];
+  if (i.lines.length > 4) {
+    const more = el('button', { className: 'feed-more', type: 'button', textContent: `and ${i.lines.length - 4} more` });
+    more.onclick = () => { list.replaceChildren(...i.lines.map(l => el('li', { textContent: l }))); more.remove(); };
+    out.push(more);
+  }
+  if (i.note) out.push(el('div', { className: 'feed-note', textContent: i.note }));
+  out.push(el('div', { className: 'feed-by', textContent: `${who(i)} · ${clock(i.at)}` }));
+  return out;
+}
+const byDay = (items) => items.reduce((m, i) => { const k = dayOf(i.at); (m[k] ||= []).push(i); return m; }, {});
+
+function activityView() {
+  const out = [head({ glyph: bigGlyph(ICON.pulse, 'mint'), title: 'Activity', toneKey: 'mint', sub: 'What you and Claude changed, newest first' })];
+  const days = byDay(activity);
+  if (!activity.length) out.push(panel({ title: 'Nothing yet', body: empty('Changes show up here as they happen.') }));
+  for (const [day, items] of Object.entries(days))
+    out.push(panel({ title: day, body: el('ul', { className: 'rows' }, ...items.map(i => el('li', {}, el('div', { className: 'row-body' }, ...feedBody(i))))) }));
+  return out;
+}
+
+// ---- phone: pivots, the dock and the menu ------------------------------------------------
+// Swipe sideways between views of one level; tap to go down a level; Back goes up (Zune's rules).
+
+const store = {
+  get(k, d) { try { return localStorage.getItem(k) || d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch { } },
+};
+const prefs = { header: store.get('aitasks.header', 'top'), lists: store.get('aitasks.lists', 'down') };
+const ph = { key: null, view: null, ctx: null, compose: false, menu: false, flash: '', sending: false, touchedAt: 0, error: '', menuIndex: null };
+const phoneBusy = () => ph.compose || ph.menu || Date.now() - ph.touchedAt < 4000;
+
+function setBg(toneKey) { $('phone').style.setProperty('--bg', toneKey ? `var(--${toneKey})` : 'var(--ground)'); }
+function go(hash) { history.pushState({ app: true }, '', hash); closeMenu(); render(); }
+function back() {
+  if (history.state?.app) { history.back(); return; }
+  const r = route(), t = r.kind === 'task' && data.tasks.find(x => x.id === r.id);
+  history.replaceState(null, '', t ? (t.projectId ? '#project/' + t.projectId : '#area/' + t.areaId) : '#due');
+  render();
+}
+
+// The projects an area pivots through: live ones and ones with open work, most urgent first.
+function pivotProjects(a, keep) {
+  const tasks = data.tasks.filter(open);
+  const soonest = (p) => Math.min(99, ...tasks.filter(t => t.projectId === p.id && t.due).map(t => daysUntil(t.due)));
+  return data.projects.filter(p => p.areaId === a.id && (p.id === keep || live(p) || tasks.some(t => t.projectId === p.id)))
+    .sort((x, y) => soonest(x) - soonest(y) || x.name.localeCompare(y.name));
+}
+
+function pRow(t, showWhere) {
+  const row = el('div', { className: 'p-row' + (t.state === 'completed' ? ' done' : '') });
+  const p = t.projectId && projectOf(t.projectId);
+  const meta = el('span', { className: 'p-meta' }, t.due ? dueLabel(t.due) : null,
+    showWhere ? el('span', { textContent: p ? p.name : areaOf(t.areaId)?.name }) : null,
+    fromGoogle(t).length ? el('span', { title: 'From Google Tasks' }, gMark()) : null);
+  const body = el('button', { className: 'p-tx', type: 'button' }, el('b', { textContent: t.title }), meta.childNodes.length ? meta : null);
+  body.onclick = () => go('#task/' + t.id);
+  row.append(checkbox(t, (done) => { row.classList.toggle('done', done); load(); }), body);
+  return row;
+}
+
+function pGroups(box, tasks, showWhere, emptyText) {
+  const list = tasks.filter(visible).sort(byDue);
+  const groups = [['Overdue', t => t.due && daysUntil(t.due) < 0, 'late'], ['Today', t => t.due && daysUntil(t.due) === 0],
+    ['Next 7 days', t => t.due && daysUntil(t.due) > 0 && daysUntil(t.due) <= 7], ['Later', t => t.due && daysUntil(t.due) > 7], ['No date', t => !t.due]];
+  let any = false;
+  for (const [name, test, cls] of groups) {
+    const these = list.filter(test);
+    if (!these.length) continue;
+    any = true;
+    box.append(el('div', { className: 'p-lab ' + (cls || ''), textContent: name }), ...these.map(t => pRow(t, showWhere)));
+  }
+  if (!any) box.append(el('div', { className: 'p-empty', textContent: emptyText }));
+}
+
+function pFeed(box) {
+  if (!activity.length) { box.append(el('div', { className: 'p-empty', textContent: 'Changes show up here as they happen.' })); return; }
+  for (const [day, items] of Object.entries(byDay(activity)))
+    box.append(el('div', { className: 'p-lab', textContent: day }), ...items.map(i => el('div', { className: 'p-card' }, ...feedBody(i))));
+}
+
+function pInbox(box) {
+  if (!data.inbox.length) { box.append(el('div', { className: 'p-empty', textContent: 'Empty. Captures wait here until Claude sorts them.' })); return; }
+  box.append(...[...data.inbox].reverse().map(e => el('div', { className: 'p-card' },
+    el('div', { textContent: e.text, style: 'white-space: pre-wrap; overflow-wrap: anywhere' }),
+    el('div', { className: 'feed-by', textContent: 'Captured ' + ago(e.capturedAt) }))));
+}
+
+const stagesOf = (p) => p.workflow ? (data.workflows?.[p.workflow] || []).filter(s => !s.final).map(s => s.name) : null;
+const crumbOf = (a, p) => [tile(p || a), p ? `${a.name} · ${p.name}` : a.name];
+
+// What the phone shows for a route: one pivot (several items to swipe between) or one page.
+function phoneSpec(r) {
+  if (['due', 'activity', 'inbox'].includes(r.kind)) {
+    const late = data.tasks.filter(t => open(t) && t.due && daysUntil(t.due) < 0).length;
+    return { key: 'home', index: ['due', 'activity', 'inbox'].indexOf(r.kind), items: [
+      { title: 'due now', hash: '#due', badge: late, render: b => pGroups(b, data.tasks.filter(t => t.due && daysUntil(t.due) <= 7), true, 'Nothing due this week.') },
+      { title: 'activity', hash: '#activity', render: pFeed },
+      { title: 'inbox', hash: '#inbox', count: data.inbox.length, render: pInbox },
+    ] };
+  }
+  if (r.kind === 'area' || r.kind === 'project') {
+    const a = r.kind === 'area' ? areaOf(r.id) : areaOf(projectOf(r.id).areaId);
+    const projects = pivotProjects(a, r.kind === 'project' ? r.id : null);
+    return { key: 'area:' + a.id, index: r.kind === 'project' ? 1 + projects.findIndex(p => p.id === r.id) : 0, items: [
+      { title: 'everything', hash: '#area/' + a.id, crumb: crumbOf(a),
+        render: b => pGroups(b, data.tasks.filter(t => t.areaId === a.id), true, 'Nothing open in ' + a.name + '.') },
+      ...projects.map(p => ({ title: p.name.toLowerCase(), hash: '#project/' + p.id, crumb: crumbOf(a), tone: tone(p.id),
+        stages: stagesOf(p), stage: p.stage, ctx: p.name,
+        render: b => pGroups(b, data.tasks.filter(t => t.projectId === p.id), false, 'No open tasks.') })),
+    ] };
+  }
+  const t = data.tasks.find(x => x.id === r.id), p = t.projectId && projectOf(t.projectId), a = areaOf(t.areaId);
+  return { key: 'task:' + t.id, title: t.title, crumb: crumbOf(a, p), tone: p ? tone(p.id) : null, ctx: p?.name, render: b => pTask(b, t) };
+}
+
+function pTask(box, t) {
+  const row = el('label', { className: 'p-row' + (t.state === 'completed' ? ' done' : '') });
+  row.append(checkbox(t, (done) => { row.classList.toggle('done', done); load(); }, 'Mark done'),
+    el('span', { className: 'p-tx' }, el('b', { textContent: t.state === 'completed' ? 'Done' : 'Mark done' })));
+  box.append(row);
+  box.append(el('div', { className: 'p-card' }, el('h3', { textContent: 'Due' }),
+    t.due ? dueLabel(t.due) : el('span', { textContent: 'No date' })));
+  const links = data.links.filter(l => l.taskId === t.id);
+  if (links.length) box.append(el('div', { className: 'p-card' }, el('h3', { textContent: 'Links' }),
+    ...links.map(l => l.externalId?.startsWith('gtask:') ? googleLink(l)
+      : el('a', { href: l.url, target: '_blank', rel: 'noopener' }, svg(ICON.link), l.label + (l.state ? ` (${l.state})` : '')))));
+  if (t.notes) box.append(el('div', { className: 'p-card' }, el('h3', { textContent: 'Notes' }),
+    el('div', { textContent: t.notes, style: 'white-space: pre-wrap; overflow-wrap: anywhere' })));
+  if (t.tags?.length) box.append(el('div', { className: 'p-card' }, el('h3', { textContent: 'Tags' }), el('div', { textContent: t.tags.join(', ') })));
+}
+
+// A pivot: big titles that slide slower than the pages under them.
+function pivot(spec, { onChange, keepTop } = {}) {
+  const scr = el('section', { className: 'p-scr' }), hd = el('div', { className: 'p-hd' }), crumb = el('div', { className: 'p-crumb' }),
+    tl = el('div', { className: 'p-tl' }), stg = el('div', { className: 'p-stg' }), pager = el('div', { className: 'p-pager' });
+  const pages = spec.items.map(it => { const sc = el('div', { className: 'p-sc' }); it.render(sc); pager.append(el('div', { className: 'p-page' }, sc)); return sc; });
+  spec.items.forEach((it, i) => {
+    const t = el('span', {}, it.title, it.badge ? el('sup', { className: 'badge', textContent: it.badge, ariaLabel: it.badge + ' overdue' }) : null,
+      it.count ? el('sup', { className: 'count', textContent: it.count }) : null);
+    t.onclick = () => goTo(i);
+    tl.append(t);
+  });
+  hd.append(crumb, tl, stg);
+  scr.append(hd, pager);
+  let cur = -1;
+  const update = () => {
+    const w = pager.clientWidth || 1, n = spec.items.length - 1;
+    const p = Math.max(0, Math.min(n, pager.scrollLeft / w)), i0 = Math.floor(p), i1 = Math.min(n, i0 + 1), f = p - i0;
+    const ts = [...tl.children], off = (i) => ts[i].offsetLeft - ts[0].offsetLeft;
+    tl.style.transform = `translateX(${-(off(i0) + (off(i1) - off(i0)) * f)}px)`;
+    ts.forEach((t, i) => { t.style.opacity = String(1 - Math.min(1, Math.abs(p - i)) * .72); });
+    const i = Math.round(p);
+    if (i === cur) return;
+    cur = i;
+    const it = spec.items[i];
+    crumb.replaceChildren(...(it.crumb || []));
+    stg.replaceChildren(...(it.stages || []).map(s => el('span', { className: s === it.stage ? 'cur' : '', textContent: s })));
+    stg.hidden = !it.stages?.length;
+    onChange?.(i, it);
+  };
+  const goTo = (i) => pager.scrollTo({ left: i * pager.clientWidth, behavior: 'smooth' });
+  pager.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+  requestAnimationFrame(() => {
+    pager.scrollLeft = spec.index * pager.clientWidth;
+    if (keepTop != null) pages[spec.index].scrollTop = keepTop;
+    update();
+  });
+  return { el: scr, goTo, index: () => cur, top: () => pages[cur]?.scrollTop ?? 0 };
+}
+
+function single(spec, keepTop) {
+  const sc = el('div', { className: 'p-sc' });
+  spec.render(sc);
+  const scr = el('section', { className: 'p-scr' },
+    el('div', { className: 'p-hd' }, el('div', { className: 'p-crumb' }, ...spec.crumb), el('div', { className: 'p-tl one', textContent: spec.title })),
+    el('div', { className: 'p-page' }, sc));
+  if (keepTop != null) requestAnimationFrame(() => { sc.scrollTop = keepTop; });
+  return { el: scr, index: () => 0, top: () => sc.scrollTop };
+}
+
+function renderPhone() {
+  const root = $('phone');
+  root.classList.toggle('hd-bottom', prefs.header === 'bottom');
+  root.classList.toggle('list-up', prefs.lists === 'up');
+  const r = route(), spec = phoneSpec(r);
+  const keepTop = ph.key === spec.key && ph.view ? ph.view.top() : null;
+  ph.key = spec.key;
+  if (spec.items) {
+    ph.view = pivot(spec, { keepTop, onChange: (i, it) => {
+      if (location.hash !== it.hash) history.replaceState(history.state, '', it.hash);
+      ph.ctx = it.ctx || null;
+      setBg(it.tone);
+      document.title = it.ctx || (it.title === 'everything' ? areaOf(r.kind === 'area' ? r.id : projectOf(r.id).areaId).name : it.title[0].toUpperCase() + it.title.slice(1));
+      if (!ph.compose) renderDock();
+    } });
+  } else {
+    ph.view = single(spec, keepTop);
+    ph.ctx = spec.ctx || null;
+    setBg(spec.tone);
+    document.title = spec.title;
+  }
+  $('ph-stage').replaceChildren(ph.view.el);
+  $('ph-note').textContent = ph.error || (loadError ? (data ? 'Offline. Showing the last copy.' : loadError) : '');
+  if (!ph.compose) renderDock();
+  if (ph.menu) renderSheet();
+}
+
+// ---- the dock: capture, plus Back below the top level and the menu ----
+
+function renderDock() {
+  const dock = $('dock');
+  dock.className = ph.compose ? 'compose' : '';
+  if (ph.compose) {
+    const ctx = ph.ctx;
+    const text = el('textarea', { value: draft, placeholder: ctx ? `About ${ctx}…` : 'Tell Claude anything', ariaLabel: 'Capture' });
+    const note = el('span', { className: 'd-ctx', textContent: ctx ? `Sent as "In the context of the ${ctx} project: …"` : 'Claude sorts it later.' });
+    const send = el('button', { className: 'd-send', type: 'button', disabled: ph.sending }, 'Send', svg(ICON.send));
+    const submit = async () => {
+      const v = text.value.trim();
+      if (!v || ph.sending) { text.focus(); return; }
+      ph.sending = true; send.disabled = true;
+      try {
+        await call('/api/capture', { text: ctx ? `In the context of the ${ctx} project: ${v}` : v });
+        draft = ''; ph.compose = false; ph.sending = false; ph.flash = 'Captured. Claude will sort it.';
+        renderDock();
+        setTimeout(() => { ph.flash = ''; if (!ph.compose) renderDock(); }, 2400);
+        load();
+      } catch (e) { ph.sending = false; send.disabled = false; note.textContent = 'Not captured: ' + e.message + '. Your text is still here.'; note.className = 'd-ctx err'; }
+    };
+    text.oninput = () => { draft = text.value; };
+    text.onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submit(); } };
+    send.onclick = submit;
+    const cancel = el('button', { className: 'd-cancel', type: 'button', textContent: 'Cancel' });
+    cancel.onclick = () => { ph.compose = false; renderDock(); };
+    dock.replaceChildren(text, el('div', { className: 'd-row' }, cancel, note, send));
+    text.focus();
+    return;
+  }
+  const kids = [];
+  if (ph.key !== 'home') {
+    const b = el('button', { className: 'd-btn', type: 'button', ariaLabel: 'Back' }, svg(ICON.back));
+    b.onclick = back;
+    kids.push(b);
+  }
+  const field = el('button', { className: 'd-field' + (ph.flash ? ' ok' : ''), type: 'button',
+    textContent: ph.flash || (ph.ctx ? `Tell Claude about ${ph.ctx}…` : 'Tell Claude…') });
+  field.onclick = () => { ph.compose = true; renderDock(); };
+  const menu = el('button', { className: 'd-btn', type: 'button', ariaLabel: 'Menu', ariaExpanded: 'false' }, svg(ICON.menu),
+    data?.sync?.error || loadError ? el('span', { className: 'dot' }) : null);
+  menu.onclick = openMenu;
+  kids.push(field, menu);
+  dock.replaceChildren(...kids);
+}
+
+// ---- the menu: its own pivot, one page per area. It covers the dock while open. ----
+
+function openMenu() { ph.menu = true; ph.menuIndex = null; $('phone').classList.add('menu'); renderSheet(); }
+function closeMenu() { if (!ph.menu) return; ph.menu = false; $('phone').classList.remove('menu'); $('dock').querySelector('.d-btn:last-child')?.focus(); }
+
+function renderSheet() {
+  const r = route();
+  const here = r.kind === 'project' ? r.id : r.kind === 'task' ? data.tasks.find(t => t.id === r.id)?.projectId : null;
+  const hereArea = r.kind === 'area' ? r.id : r.kind === 'project' ? projectOf(r.id).areaId : r.kind === 'task' ? data.tasks.find(t => t.id === r.id)?.areaId : null;
+  const tasks = data.tasks.filter(open);
+  const when = (list) => {
+    const late = list.filter(t => t.due && daysUntil(t.due) < 0).length;
+    if (late) return el('span', { className: 'badge', textContent: late, ariaLabel: late + ' overdue' });
+    const soon = list.filter(t => t.due).sort(byDue)[0];
+    if (!soon) return null;
+    const n = daysUntil(soon.due);
+    return el('span', { className: 'when', textContent: n === 0 ? 'today' : n === 1 ? 'tomorrow' : n < 7 ? new Date(soon.due + 'T00:00').toLocaleDateString(undefined, { weekday: 'short' }) : '' });
+  };
+  const row = (glyph, name, list, hash, current, cls = '') => {
+    const b = el('button', { className: 's-row ' + cls, type: 'button', ariaCurrent: current ? 'page' : null }, glyph, el('span', { className: 'name', textContent: name }), list ? when(list) : null);
+    b.onclick = () => go(hash);
+    return b;
+  };
+  const items = data.areas.map(a => ({ title: a.name.toLowerCase(), hash: '', render: (box) => box.append(
+    ...pivotProjects(a, here).map(p => row(tile(p), p.name, tasks.filter(t => t.projectId === p.id), '#project/' + p.id, p.id === here)),
+    row(tile(a), 'Everything in ' + a.name, null, '#area/' + a.id, r.kind === 'area' && r.id === a.id, 'all')) }));
+  // Opens on the area you're in; from the top level, on the area with the most projects.
+  const busiest = data.areas.reduce((best, a, i) => pivotProjects(a).length > pivotProjects(data.areas[best]).length ? i : best, 0);
+  const start = ph.menuIndex ?? (hereArea ? Math.max(0, data.areas.findIndex(a => a.id === hereArea)) : busiest);
+  const pv = items.length ? pivot({ items, index: start }, { onChange: (i) => { ph.menuIndex = i; } }) : null;
+
+  const sync = data.sync;
+  const syncText = loadError ? (data ? 'Offline. Showing the last copy.' : loadError) : !sync ? 'This device only, not syncing'
+    : sync.error ? 'Not syncing: ' + sync.error : sync.lastSuccess ? 'Synced ' + ago(sync.lastSuccess) : 'Waiting for the first sync';
+  const seg = (key, options) => el('div', { className: 's-seg', role: 'group' }, ...options.map(([v, label]) => {
+    const b = el('button', { type: 'button', textContent: label, ariaPressed: String(prefs[key] === v) });
+    b.onclick = () => { prefs[key] = v; store.set('aitasks.' + key, v); renderPhone(); };
+    return b;
+  }));
+  const foot = el('div', { className: 's-foot' },
+    el('div', { className: 's-set' }, el('span', { textContent: 'Titles' }), seg('header', [['top', 'Top'], ['bottom', 'Bottom']]),
+      el('span', { textContent: 'Lists start' }), seg('lists', [['down', 'At the top'], ['up', 'At the bottom']])),
+    el('div', { className: 's-sync' + (loadError || sync?.error ? ' err' : !sync ? ' off' : '') }, el('span', { className: 'dot' }), el('span', { textContent: syncText })));
+
+  const late = tasks.filter(t => t.due && daysUntil(t.due) < 0).length;
+  const homeBtn = (kind, label, extra) => {
+    const b = el('button', { className: 's-go', type: 'button', ariaCurrent: r.kind === kind ? 'page' : null }, label, extra);
+    b.onclick = () => { if (ph.key === 'home' && ph.view?.goTo) { closeMenu(); ph.view.goTo(['due', 'activity', 'inbox'].indexOf(kind)); } else go('#' + kind); };
+    return b;
+  };
+  const close = el('button', { className: 'd-btn', type: 'button', ariaLabel: 'Close menu' }, svg(ICON.close));
+  close.onclick = closeMenu;
+  const bar = el('div', { className: 's-bar' },
+    homeBtn('due', 'due now', late ? el('span', { className: 'badge', textContent: late }) : null),
+    homeBtn('activity', 'activity'),
+    homeBtn('inbox', 'inbox', data.inbox.length ? el('span', { className: 'count', textContent: data.inbox.length }) : null),
+    close);
+  $('ph-sheet').replaceChildren(el('div', { className: 's-card' }, pv ? pv.el : null, foot), bar);
+}
+
+$('ph-scrim').onclick = closeMenu;
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || !isPhone()) return;
+  if (ph.menu) closeMenu(); else if (ph.compose) { ph.compose = false; renderDock(); } else if (ph.key !== 'home') back();
+});
+$('phone').addEventListener('touchstart', () => { ph.touchedAt = Date.now(); }, { passive: true });
+$('phone').addEventListener('scroll', () => { ph.touchedAt = Date.now(); }, { passive: true, capture: true });
+
+// Keep the phone shell inside the visible area when the keyboard opens.
+const vv = window.visualViewport;
+const fit = () => { $('phone').style.setProperty('--vh', (vv ? vv.height : innerHeight) + 'px'); $('phone').style.top = (vv ? vv.offsetTop : 0) + 'px'; };
+if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+addEventListener('resize', fit); fit();
+
+phoneMQ.addEventListener('change', () => { ph.key = null; closeMenu(); if (data) render(); });
+window.addEventListener('hashchange', () => { closeMenu(); if (data) { render(); if (!isPhone()) window.scrollTo(0, 0); } });
 
 load();
-setInterval(() => { if (!document.hidden && document.activeElement?.id !== 'capture-text') load(); }, 30000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+setInterval(() => { if (!document.hidden && document.activeElement?.id !== 'capture-text') load({ quiet: true }); }, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load({ quiet: true }); });
 </script>
 </body>
 </html>

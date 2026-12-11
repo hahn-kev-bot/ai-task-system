@@ -181,7 +181,7 @@ A paper-and-ink neutral base, one alarm red, one focus blue, and a family of six
 - **Desk Ink** (`ink`): the near-black of every outline, all body text, the selected nav item, the primary button and a checked checkbox. It is the system's only strong colour at rest.
 
 ### Secondary
-- **Overdue Red** (`red`): overdue count badges (sidebar, phone top bar, Overdue panel) and the "Was due" / "Due yesterday" text on late rows. Also the sync line's error state. Nothing else.
+- **Overdue Red** (`red`): overdue count badges (sidebar, the phone's due now title and menu, Overdue panel) and the "Was due" / "Due yesterday" text on late rows. Also the sync line's error state. Nothing else.
 - **Focus Blue** (`focus`): the 3px focus ring on every focusable element. Never used as fill or text.
 
 ### Tertiary: identity tones
@@ -189,7 +189,7 @@ Six pastels, assigned to each area and project by a stable hash of its id: **Sky
 
 ### Neutral
 - **Warm Ground** (`ground`): the page background behind panels; also the browser theme colour.
-- **Sidebar Paper** (`side`): sidebar and phone top bar.
+- **Sidebar Paper** (`side`): sidebar.
 - **Panel White** (`panel`): panel fill, a hair warmer than pure white.
 - **Pure White** (`white`): inputs, secondary buttons, the big header tile, pills, unchecked checkboxes: anything that sits on a coloured or panel surface and must read as a control.
 - **Muted Stone** (`muted`): secondary text: counts, meta, notes, empty states, nav group labels.
@@ -225,17 +225,23 @@ Six pastels, assigned to each area and project by a stable hash of its id: **Sky
 ### Named Rules
 **The Weight Not Size Rule.** Hierarchy comes from weight and outline, not from big size jumps. Only the view title goes above 1.1rem.
 
+**The Pivot Exception.** On the phone, pivot titles are huge on purpose: 2.75rem, 750 weight, lowercase, tight tracking, after the Zune and Windows Phone pivot. They are the navigation, not decoration: the current one in full ink, the neighbours faded and cut off at the screen edge to show there is more to swipe to. Nothing else on the phone grows past 1.1rem except a task page's title (1.85rem).
+
 ## Layout
 
 Desktop is a two-column grid: a 19rem sticky sidebar (full viewport height, scrolls on its own) and a main column with fluid side padding (`clamp(1rem, 3vw, 2.5rem)`), 2rem top padding, capped at 74rem wide. Main stacks its sections with a 1.5rem gap: the header card first, then panels. Within the Due now view the panel order is fixed by urgency: Overdue (only when there is any), Today, Next 7 days. In an area view, panels holding something overdue or due today rise to the top.
 
-Below 52rem the layout becomes one column. A sticky top bar (menu button, current place with its tile, overdue badge) replaces the sidebar, which turns into an off-canvas drawer (`min(19rem, 86vw)`) over a 35% ink scrim. Main padding tightens to 1rem / 0.8rem with a 1rem gap; the header card and panels lose some padding; the Capture button drops its text to an icon; pipeline stages collapse into a wrapping row of chips with the current one filled black.
+Below 52rem the phone shell replaces the desktop one entirely, built for one thumb. It follows Zune's three rules: sideways swipes move between views of one level (a pivot), a tap goes down a level, Back goes up. Never two pivots on one screen.
+- **Levels:** the top pivot is due now · activity · inbox. An area is a pivot of "everything" then its projects, most urgent first; the screen's background takes each project's tone as you swipe. A task opens as a page of its own (Mark done, due, links, notes), with no pivot.
+- **Header:** a small uppercase crumb (tile and area), the pivot titles, and for a project on a workflow a scrolling row of stage chips with the current one filled black.
+- **Dock:** a black bar at the bottom: Back (below the top level), the capture field, the menu button. Tapping the field opens a composer in place (Cancel, Send in Butter); inside a project the capture is sent as "In the context of the X project: …", and the composer says so.
+- **Two switches**, kept per device in the menu: titles at the top or bottom, and lists starting at the top or the bottom (bottom reverses the list so the first item sits nearest the thumb). Short lists under bottom titles sit down by the dock.
 
 Spacing rhythm runs on small rem steps: 0.35rem and 0.6rem inside controls, 0.85rem between a checkbox and its row, 1.1 to 1.4rem for card padding, 1.5rem between sections. Touch targets are at least 2.6rem (nav items) and 2.75rem (buttons, input, menu button).
 
 ## Elevation & Depth
 
-The system is flat. There are no box-shadows. Depth is drawn, not lit: heavy near-black outlines separate panels and controls from the ground, and tonal steps (warm ground, off-white sidebar, white panel, pure-white control) layer surfaces. The only overlay, the phone drawer, separates itself with a translucent ink scrim (`rgb(18 18 18 / .35)`) and its own black edge rule.
+The system is flat. There are no box-shadows. Depth is drawn, not lit: heavy near-black outlines separate panels and controls from the ground, and tonal steps (warm ground, off-white sidebar, white panel, pure-white control) layer surfaces. The only overlay, the phone menu, separates itself with a translucent ink scrim (`rgb(18 18 18 / .35)`) and its own black edge rule.
 
 ### Named Rules
 **The Outline Is The Shadow Rule.** If something needs to stand off the surface, give it an Ink outline, not a shadow. Containers and primary controls use 2.5px; tiles, the sidebar edge and small chips use 2px; tags use 1.5px in Soft Stroke.
@@ -255,7 +261,7 @@ Few, large and firmly outlined.
 - **Secondary:** white fill, same outline. Used for project links in the header card (a folder, a document, an email thread), each with a leading icon.
 
 ### Chips
-- **Overdue badge:** Overdue Red fill, white tabular number, 2px Ink outline, 8px corners, a small white dot before the number. Appears in the sidebar, the phone top bar and the Overdue panel head.
+- **Overdue badge:** Overdue Red fill, white tabular number, 2px Ink outline, 8px corners, a small white dot before the number. Appears in the sidebar, the Overdue panel head, and on the phone beside the due now title and in the menu (without the dot).
 - **Stage pill:** white fill, 2px Pill Grey outline, Soft Ink 650 text, 8px corners. Shows a project's workflow stage (for example "Proposal").
 - **Tag:** no fill, 1.5px Soft Stroke outline, 6px corners, Soft Ink text, in row meta.
 
@@ -273,7 +279,8 @@ Few, large and firmly outlined.
 - **Sidebar:** Sidebar Paper with a 2px Ink rule on its right. Brand at the top (a Sky tile and the name), then Due now and Inbox, then one group per area: an uppercase Label heading, an "Everything in" item, and its projects. Each item is a glyph or tile, a label that truncates, and a muted count or, for overdue, a red badge.
 - **States:** hover washes to Hover Wash; the current page fills Desk Ink with white text and a lighter count.
 - **Sync line:** pinned to the sidebar foot above a Hairline rule: a green dot and "Synced ... ago", a grey dot when local only, red dot and text on error.
-- **Phone:** the sticky top bar plus the off-canvas drawer described in Layout; Escape and the scrim close it.
+- **Phone menu:** a white card that rises over the dock and covers it, so the capture field can't be hit by mistake. It is itself a pivot, one page per area, each a dense list of project rows (tile, name, then a red overdue count or the next due day) ending in "Everything in X"; it opens on the area you're in. Under the list sit the two layout switches and the sync line. In the dock's place a black bar holds due now · activity · inbox and a Butter close button exactly where the menu button was. Escape and the scrim also close it.
+- **Activity:** the change history read back as sentences, newest first, grouped by day, each entry saying who (You, Claude, Claude's sweep) and when, plus Claude's reason when it gave one. Read-only for now; Undo is not built.
 
 ### Task row
 The core repeating unit. A 1.4rem checkbox (2.5px Ink outline, 6px corners, white; checked fills Ink and draws a white tick with a short scale-in), then the title in body type, then a meta line in Body Small: the due label (red and bold when late, Ink and semibold today), where the task lives (small tile and name), tags, and source links. Notes, when present, sit below in muted text. A completed row strikes the title through and greys it, and stays visible until the next reload so a slip can be undone.
