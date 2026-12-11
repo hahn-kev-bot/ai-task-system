@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#f3f1ec">
+<!-- Installable: "Add to Home screen" opens it without the browser's bars. use-credentials sends the Access cookie with the manifest. -->
+<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+<link rel="icon" href="/icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tasks">
 <title>AI Tasks</title>
 <style>
   :root {
@@ -176,14 +183,19 @@
   .p-tl sup { font-size: .72rem; letter-spacing: 0; vertical-align: 1.6rem; margin-left: .2rem; }
   .p-tl sup.badge::before { display: none; }
   .p-tl sup.count { background: var(--ink); color: #fff; border-radius: 7px; padding: 0 .4rem; font-weight: 750; }
-  .p-stg { display: flex; gap: .3rem; overflow-x: auto; padding: .1rem 1rem .1rem 0; scrollbar-width: none; }
+  /* Stage chips only show where the project is: centred on the current stage, not a scroller, so the swipe owns the header. */
+  .p-stg { display: flex; gap: .3rem; overflow: hidden; padding: .1rem 1rem .1rem 0; position: relative; pointer-events: none; }
   .p-stg span { border: 2px solid var(--ink); border-radius: 9px; padding: 0 .55rem; font-size: .75rem; font-weight: 700;
-                background: #fff; white-space: nowrap; }
+                background: #fff; white-space: nowrap; flex: none; }
   .p-stg span.cur { background: var(--ink); color: #fff; }
-  .p-pager { flex: 1; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none;
-             overscroll-behavior-x: contain; }
-  .p-pager::-webkit-scrollbar, .p-stg::-webkit-scrollbar { display: none; }
-  .p-page { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; display: flex; min-height: 0; }
+  .p-stg { mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent); }
+  .p-stg.shifted { mask-image: linear-gradient(to right, transparent, #000 2rem, #000 calc(100% - 2.5rem), transparent); }
+  /* Pages sit side by side by transform; the swipe is ours (touch-action), so a pivot can loop. */
+  /* touch-action counts only up to the nearest scroller, so each list needs it too. */
+  .p-scr.swipe, .p-scr.swipe .p-sc { touch-action: pan-y; }
+  #phone { overscroll-behavior-x: none; }
+  .p-pager { flex: 1; position: relative; overflow: hidden; min-height: 0; }
+  .p-page { position: absolute; inset: 0; display: flex; min-height: 0; will-change: transform; }
   .p-sc { flex: 1; min-width: 0; overflow-y: auto; padding: .4rem .75rem .9rem; display: flex; flex-direction: column; gap: .5rem;
           overscroll-behavior-y: contain; }
   .p-lab { font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; padding: .5rem .25rem 0; flex: none; }
@@ -246,7 +258,8 @@
   .s-card .p-hd { padding: .1rem 0 .3rem .9rem; }
   .s-card .p-tl { font-size: 2rem; }
   .s-card .p-sc { padding: .1rem .6rem .2rem; gap: 0; }
-  .s-card .p-scr, .s-card .p-pager { flex: 1 1 auto; }
+  .s-card .p-scr { flex: 1 1 auto; }
+  .s-card .p-pager { flex: 0 1 auto; }
   .s-row { display: flex; align-items: center; gap: .6rem; width: 100%; min-height: 3rem; border: 0; border-bottom: 1.5px solid var(--rule);
            background: none; padding: .3rem .3rem; text-align: left; font-weight: 650; flex: none; }
   .s-row:last-child { border-bottom: 0; }
@@ -268,7 +281,14 @@
   .s-sync { font-size: .78rem; color: var(--muted); display: flex; gap: .4rem; align-items: center; }
   .s-sync .dot { width: .5rem; height: .5rem; border-radius: 50%; background: #3a9a5b; flex: none; }
   .s-sync.err { color: var(--red); } .s-sync.err .dot { background: var(--red); } .s-sync.off .dot { background: #b3ada1; }
-  .s-set { display: grid; grid-template-columns: auto 1fr; gap: .4rem .6rem; align-items: center; font-size: .85rem; font-weight: 650; }
+  .s-foot { grid-template-columns: 1fr auto; align-items: center; }
+  .s-link { border: 0; background: none; min-height: 2.75rem; padding: 0 .2rem; font-size: .85rem; font-weight: 700; display: flex;
+            align-items: center; gap: .35rem; color: var(--ink); }
+  .s-link svg { width: 1rem; height: 1rem; }
+  .s-settings { padding: .2rem .9rem .4rem; display: grid; gap: .8rem; overflow-y: auto; }
+  .s-settings h2 { margin: 0; font-size: 2rem; font-weight: 750; letter-spacing: -.035em; line-height: 1.1; }
+  .s-settings .hint { margin: .15rem 0 0; font-size: .8rem; font-weight: 400; color: var(--muted); }
+  .s-set { display: grid; gap: .35rem; font-size: .9rem; font-weight: 700; }
   .s-seg { display: flex; border: 2px solid var(--line); border-radius: 10px; overflow: hidden; }
   .s-seg button { flex: 1; border: 0; background: #fff; min-height: 2.5rem; font-size: .85rem; font-weight: 700; }
   .s-seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
@@ -699,7 +719,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, v); } catch { } },
 };
 const prefs = { header: store.get('aitasks.header', 'top'), lists: store.get('aitasks.lists', 'down') };
-const ph = { key: null, view: null, ctx: null, compose: false, menu: false, flash: '', sending: false, touchedAt: 0, error: '', menuIndex: null };
+const ph = { key: null, view: null, ctx: null, compose: false, menu: false, flash: '', sending: false, touchedAt: 0, error: '', menuIndex: null, settings: false };
 const phoneBusy = () => ph.compose || ph.menu || Date.now() - ph.touchedAt < 4000;
 
 function setBg(toneKey) { $('phone').style.setProperty('--bg', toneKey ? `var(--${toneKey})` : 'var(--ground)'); }
@@ -802,43 +822,125 @@ function pTask(box, t) {
   if (t.tags?.length) box.append(el('div', { className: 'p-card' }, el('h3', { textContent: 'Tags' }), el('div', { textContent: t.tags.join(', ') })));
 }
 
-// A pivot: big titles that slide slower than the pages under them.
-function pivot(spec, { onChange, keepTop } = {}) {
-  const scr = el('section', { className: 'p-scr' }), hd = el('div', { className: 'p-hd' }), crumb = el('div', { className: 'p-crumb' }),
-    tl = el('div', { className: 'p-tl' }), stg = el('div', { className: 'p-stg' }), pager = el('div', { className: 'p-pager' });
-  const pages = spec.items.map(it => { const sc = el('div', { className: 'p-sc' }); it.render(sc); pager.append(el('div', { className: 'p-page' }, sc)); return sc; });
-  spec.items.forEach((it, i) => {
-    const t = el('span', {}, it.title, it.badge ? el('sup', { className: 'badge', textContent: it.badge, ariaLabel: it.badge + ' overdue' }) : null,
-      it.count ? el('sup', { className: 'count', textContent: it.count }) : null);
-    t.onclick = () => goTo(i);
-    tl.append(t);
+// A pivot: big titles over pages. Swipe anywhere on it, titles included, to move; it loops, as Zune's did.
+// fit: size the pages to their content (the menu), instead of filling the screen.
+function pivot(spec, { onChange, keepTop, fit } = {}) {
+  const n = spec.items.length, ease = '.28s cubic-bezier(.2, .8, .2, 1)';
+  const scr = el('section', { className: 'p-scr' + (n > 1 ? ' swipe' : '') }), hd = el('div', { className: 'p-hd' }),
+    crumb = el('div', { className: 'p-crumb' }), tl = el('div', { className: 'p-tl' }), stg = el('div', { className: 'p-stg' }),
+    pager = el('div', { className: 'p-pager' });
+  const pages = spec.items.map(it => {
+    const sc = el('div', { className: 'p-sc' }); it.render(sc);
+    const pg = el('div', { className: 'p-page' }, sc); pager.append(pg);
+    return { pg, sc };
   });
   hd.append(crumb, tl, stg);
   scr.append(hd, pager);
-  let cur = -1;
-  const update = () => {
-    const w = pager.clientWidth || 1, n = spec.items.length - 1;
-    const p = Math.max(0, Math.min(n, pager.scrollLeft / w)), i0 = Math.floor(p), i1 = Math.min(n, i0 + 1), f = p - i0;
-    const ts = [...tl.children], off = (i) => ts[i].offsetLeft - ts[0].offsetLeft;
-    tl.style.transform = `translateX(${-(off(i0) + (off(i1) - off(i0)) * f)}px)`;
-    ts.forEach((t, i) => { t.style.opacity = String(1 - Math.min(1, Math.abs(p - i)) * .72); });
-    const i = Math.round(p);
-    if (i === cur) return;
-    cur = i;
-    const it = spec.items[i];
+  const wrap = (i) => ((i % n) + n) % n;
+  let cur = wrap(Math.max(0, spec.index)), dx = 0, busy = false, ts = [];
+
+  // The title row runs previous, current, next (and one more), wrapping round.
+  function buildTitles() {
+    const order = n === 1 ? [[cur, 0]] : [[wrap(cur - 1), -1], [cur, 0], [wrap(cur + 1), 1], ...(n > 2 ? [[wrap(cur + 2), 2]] : [])];
+    ts = order.map(([i, step]) => {
+      const it = spec.items[i];
+      const t = el('span', {}, it.title, it.badge ? el('sup', { className: 'badge', textContent: it.badge, ariaLabel: it.badge + ' overdue' }) : null,
+        it.count ? el('sup', { className: 'count', textContent: it.count }) : null);
+      t.onclick = () => { if (step === 2) goTo(i); else if (step) move(step); };
+      return t;
+    });
+    tl.replaceChildren(...ts);
+  }
+
+  function paint(animate) {
+    const w = pager.clientWidth || 1, p = -dx / w;
+    pages.forEach(({ pg }, i) => {
+      let rel = wrap(i - cur);
+      if (rel > n / 2) rel -= n;
+      if (n === 2 && rel !== 0) rel = dx > 0 ? -1 : 1;   // with two, the other page comes in from whichever side you pull
+      pg.style.transition = animate ? 'transform ' + ease : 'none';
+      pg.style.transform = `translateX(${rel * w + dx}px)`;
+      pg.style.visibility = Math.abs(rel) <= 1 ? '' : 'hidden';
+    });
+    if (n === 1) return;
+    const off = (k) => ts[k].offsetLeft - ts[0].offsetLeft;
+    const shift = p >= 0 ? p * (off(2) - off(1)) : p * (off(1) - off(0));
+    tl.style.transition = animate ? 'transform ' + ease : 'none';
+    tl.style.transform = `translateX(${-(off(1) + shift)}px)`;
+    ts.forEach((t, k) => {
+      const lit = k === 1 ? 1 - Math.abs(p) : k === 2 ? Math.max(0, p) : k === 0 ? Math.max(0, -p) : 0;
+      t.style.transition = animate ? 'opacity ' + ease : 'none';
+      t.style.opacity = String(.28 + Math.min(1, lit) * .72);
+    });
+  }
+
+  function settle() {
+    const it = spec.items[cur];
     crumb.replaceChildren(...(it.crumb || []));
     stg.replaceChildren(...(it.stages || []).map(s => el('span', { className: s === it.stage ? 'cur' : '', textContent: s })));
     stg.hidden = !it.stages?.length;
-    onChange?.(i, it);
-  };
-  const goTo = (i) => pager.scrollTo({ left: i * pager.clientWidth, behavior: 'smooth' });
-  pager.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
-  requestAnimationFrame(() => {
-    pager.scrollLeft = spec.index * pager.clientWidth;
-    if (keepTop != null) pages[spec.index].scrollTop = keepTop;
-    update();
+    requestAnimationFrame(() => {
+      const c = stg.querySelector('.cur');
+      stg.scrollLeft = c ? c.offsetLeft + c.offsetWidth / 2 - stg.clientWidth / 2 : 0;
+      stg.classList.toggle('shifted', stg.scrollLeft > 0);
+    });
+    if (fit) pager.style.height = Math.min(Math.max(...pages.map(x => x.sc.scrollHeight)), innerHeight * .55) + 'px';
+    onChange?.(cur, it);
+  }
+
+  function move(step) {
+    if (busy || n < 2) return;
+    busy = true;
+    dx = -step * (pager.clientWidth || 1);
+    paint(true);
+    setTimeout(() => { cur = wrap(cur + step); dx = 0; buildTitles(); paint(false); settle(); busy = false; }, 280);
+  }
+  function goTo(i) {
+    if (i === cur || busy) return;
+    let d = wrap(i - cur);
+    if (d > n / 2) d -= n;
+    if (Math.abs(d) === 1) { move(d); return; }
+    cur = i; buildTitles(); paint(false); settle();
+  }
+
+  // The swipe. touch-action: pan-y leaves vertical scrolling to the browser and sideways moves to us.
+  let id = null, x0 = 0, y0 = 0, t0 = 0, axis = null, suppress = false;
+  scr.addEventListener('pointerdown', (e) => {
+    if (n < 2 || busy || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    id = e.pointerId; x0 = e.clientX; y0 = e.clientY; t0 = performance.now(); axis = null;
   });
-  return { el: scr, goTo, index: () => cur, top: () => pages[cur]?.scrollTop ?? 0 };
+  scr.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== id) return;
+    const mx = e.clientX - x0, my = e.clientY - y0;
+    if (!axis) {
+      if (Math.abs(mx) < 8 && Math.abs(my) < 8) return;
+      axis = Math.abs(mx) > Math.abs(my) ? 'x' : 'y';
+      if (axis === 'x') try { scr.setPointerCapture(id); } catch { }
+    }
+    if (axis !== 'x') return;
+    dx = mx; paint(false);
+  });
+  scr.addEventListener('pointerup', (e) => {
+    if (e.pointerId !== id) return;
+    id = null;
+    if (axis !== 'x') return;
+    suppress = true; setTimeout(() => { suppress = false; }, 350);
+    const w = pager.clientWidth || 1, flick = Math.abs(dx) > 30 && performance.now() - t0 < 250;
+    if (Math.abs(dx) > w * .22 || flick) move(dx < 0 ? 1 : -1);
+    else { dx = 0; paint(true); }
+  });
+  scr.addEventListener('pointercancel', (e) => { if (e.pointerId !== id) return; id = null; if (axis === 'x') { dx = 0; paint(true); } });
+  scr.addEventListener('click', (e) => { if (suppress) { e.preventDefault(); e.stopPropagation(); suppress = false; } }, true);
+  const resize = new ResizeObserver(() => { if (!busy) paint(false); });
+  resize.observe(pager);
+
+  buildTitles();
+  requestAnimationFrame(() => {
+    paint(false);
+    if (keepTop != null) pages[cur].sc.scrollTop = keepTop;
+    settle();
+  });
+  return { el: scr, goTo, index: () => cur, top: () => pages[cur]?.sc.scrollTop ?? 0 };
 }
 
 function single(spec, keepTop) {
@@ -846,7 +948,7 @@ function single(spec, keepTop) {
   spec.render(sc);
   const scr = el('section', { className: 'p-scr' },
     el('div', { className: 'p-hd' }, el('div', { className: 'p-crumb' }, ...spec.crumb), el('div', { className: 'p-tl one', textContent: spec.title })),
-    el('div', { className: 'p-page' }, sc));
+    el('div', { className: 'p-pager' }, el('div', { className: 'p-page' }, sc)));
   if (keepTop != null) requestAnimationFrame(() => { sc.scrollTop = keepTop; });
   return { el: scr, index: () => 0, top: () => sc.scrollTop };
 }
@@ -927,7 +1029,7 @@ function renderDock() {
 
 // ---- the menu: its own pivot, one page per area. It covers the dock while open. ----
 
-function openMenu() { ph.menu = true; ph.menuIndex = null; $('phone').classList.add('menu'); renderSheet(); }
+function openMenu() { ph.menu = true; ph.menuIndex = null; ph.settings = false; $('phone').classList.add('menu'); renderSheet(); }
 function closeMenu() { if (!ph.menu) return; ph.menu = false; $('phone').classList.remove('menu'); $('dock').querySelector('.d-btn:last-child')?.focus(); }
 
 function renderSheet() {
@@ -954,7 +1056,7 @@ function renderSheet() {
   // Opens on the area you're in; from the top level, on the area with the most projects.
   const busiest = data.areas.reduce((best, a, i) => pivotProjects(a).length > pivotProjects(data.areas[best]).length ? i : best, 0);
   const start = ph.menuIndex ?? (hereArea ? Math.max(0, data.areas.findIndex(a => a.id === hereArea)) : busiest);
-  const pv = items.length ? pivot({ items, index: start }, { onChange: (i) => { ph.menuIndex = i; } }) : null;
+  const pv = items.length ? pivot({ items, index: start }, { fit: true, onChange: (i) => { ph.menuIndex = i; } }) : null;
 
   const sync = data.sync;
   const syncText = loadError ? (data ? 'Offline. Showing the last copy.' : loadError) : !sync ? 'This device only, not syncing'
@@ -964,10 +1066,19 @@ function renderSheet() {
     b.onclick = () => { prefs[key] = v; store.set('aitasks.' + key, v); renderPhone(); };
     return b;
   }));
-  const foot = el('div', { className: 's-foot' },
-    el('div', { className: 's-set' }, el('span', { textContent: 'Titles' }), seg('header', [['top', 'Top'], ['bottom', 'Bottom']]),
-      el('span', { textContent: 'Lists start' }), seg('lists', [['down', 'At the top'], ['up', 'At the bottom']])),
-    el('div', { className: 's-sync' + (loadError || sync?.error ? ' err' : !sync ? ' off' : '') }, el('span', { className: 'dot' }), el('span', { textContent: syncText })));
+  const syncLine = el('div', { className: 's-sync' + (loadError || sync?.error ? ' err' : !sync ? ' off' : '') }, el('span', { className: 'dot' }), el('span', { textContent: syncText }));
+  const toSettings = el('button', { className: 's-link', type: 'button' }, 'Settings', svg('<path d="M9 6l6 6-6 6"/>'));
+  toSettings.onclick = () => { ph.settings = true; renderSheet(); };
+  const foot = el('div', { className: 's-foot' }, syncLine, toSettings);
+  // Settings: a page of the menu, out of the way of the project list.
+  const backToMenu = el('button', { className: 's-link', type: 'button' }, svg(ICON.back), 'Menu');
+  backToMenu.onclick = () => { ph.settings = false; renderSheet(); };
+  const settings = el('div', { className: 's-settings' }, backToMenu, el('h2', { textContent: 'settings' }),
+    el('div', { className: 's-set' }, 'Titles', seg('header', [['top', 'Top'], ['bottom', 'Bottom']]),
+      el('p', { className: 'hint', textContent: 'Where the big view titles sit. Swipe anywhere either way.' })),
+    el('div', { className: 's-set' }, 'Lists start', seg('lists', [['down', 'At the top'], ['up', 'At the bottom']]),
+      el('p', { className: 'hint', textContent: 'At the bottom puts the first task nearest your thumb, and lists run upward.' })),
+    el('p', { className: 'hint', textContent: 'These are kept on this device only.' }));
 
   const late = tasks.filter(t => t.due && daysUntil(t.due) < 0).length;
   const homeBtn = (kind, label, extra) => {
@@ -982,7 +1093,7 @@ function renderSheet() {
     homeBtn('activity', 'activity'),
     homeBtn('inbox', 'inbox', data.inbox.length ? el('span', { className: 'count', textContent: data.inbox.length }) : null),
     close);
-  $('ph-sheet').replaceChildren(el('div', { className: 's-card' }, pv ? pv.el : null, foot), bar);
+  $('ph-sheet').replaceChildren(el('div', { className: 's-card' }, ...(ph.settings ? [settings] : [pv ? pv.el : null, foot])), bar);
 }
 
 $('ph-scrim').onclick = closeMenu;

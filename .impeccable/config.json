@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "src/AiTasks.Host/wwwroot/index.html"
+        ],
+        "createdAt": "2026-12-11T19:16:36.119Z",
+        "reason": "Ground #f3f1ec is pinned by the user's reference screenshot (soft neo-brutalism), recorded in DESIGN.md"
+      }
+    ]
+  }
+}

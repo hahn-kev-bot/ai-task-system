@@ -46,6 +46,21 @@ To update later, run the same two commands. To build from source instead, clone 
 
 Open `https://tasks.<your domain>` on the phone. After the Access login you should see the UI, empty until the laptop first syncs.
 
+### Installing it on the phone
+
+The UI is an installable web app: once installed it opens full screen from the home screen, without the browser's bars.
+
+- **Android (Chrome):** menu → **Add to Home screen** → **Install**.
+- **iPhone (Safari):** Share → **Add to Home Screen**.
+
+Android builds the installed app on Google's servers, which fetch the manifest and icons without your Access cookie. So those files must get past Access. The server already serves them without a token (they hold no data); Cloudflare needs a matching exception:
+
+1. Access → Applications → **Add an application** → Self-hosted.
+2. Name it, for example, "Tasks install files". Add two public hostnames on the same domain: path `manifest.webmanifest`, and path `icons/*`.
+3. One policy: action **Bypass**, include **Everyone**.
+
+Access picks the most specific application for a path, so everything else stays behind the main application. If the install shows a generic icon or opens with the browser bars, this exception is missing.
+
 ## 3. Laptop
 
 Create `%LOCALAPPDATA%\AiTasks\settings.json`:

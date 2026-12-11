@@ -77,6 +77,10 @@ var app = builder.Build();
 await app.Services.OpenReplica();
 
 app.MapGet("/healthz", () => "ok");
+// The installable-app files are served before the Access check: a phone's installer can fetch them without
+// the Access cookie (Android builds its home-screen app from Google's servers). They hold no data.
+app.UseWhen(c => c.Request.Path == "/manifest.webmanifest" || c.Request.Path.StartsWithSegments("/icons"),
+    b => b.UseStaticFiles());
 if (server) app.UseCloudflareAccess();
 
 app.UseDefaultFiles();

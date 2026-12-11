@@ -111,6 +111,16 @@ public sealed class ServerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Only_the_install_files_are_open_without_a_token()
+    {
+        Assert.Equal(HttpStatusCode.OK, await Get("/manifest.webmanifest", null));
+        Assert.Equal(HttpStatusCode.OK, await Get("/icons/icon-192.png", null));
+        Assert.Equal(HttpStatusCode.Unauthorized, await Get("/index.html", null));
+        Assert.Equal(HttpStatusCode.Unauthorized, await Get("/icons/../api/board", null));
+        Assert.Equal(HttpStatusCode.Unauthorized, await Get("/api/activity", null));
+    }
+
+    [Fact]
     public async Task The_sync_service_token_reaches_sync_and_nothing_else()
     {
         var service = Token(email: null, commonName: SyncClient);
