@@ -239,8 +239,12 @@
                    max-height: 38vh; resize: none; color: var(--ink); background: #fff; }
   #dock textarea:focus-visible { outline: none; }
   #dock .d-row { display: flex; gap: .4rem; align-items: center; }
-  #dock .d-ctx { flex: 1; min-width: 0; color: #cfcac0; font-size: .75rem; line-height: 1.25; }
-  #dock .d-ctx.err { color: #ffb4ab; }
+  #dock .d-ctx { flex: 1; min-width: 0; color: #ffb4ab; font-size: .75rem; line-height: 1.25; }
+  #dock .d-info { width: 2.75rem; height: 2.75rem; border: 0; background: none; color: #cfcac0; display: grid; place-items: center; flex: none; }
+  #dock .d-info[aria-expanded="true"] { color: #fff; }
+  #dock .d-tip { position: absolute; left: .45rem; right: .45rem; bottom: calc(100% + .4rem); background: #fff; color: var(--ink);
+                 border: 2.5px solid var(--line); border-radius: 12px; padding: .5rem .7rem; font-size: .85rem; }
+  #dock .d-tip[hidden] { display: none; }
   #dock .d-cancel { height: 2.75rem; border: 0; border-radius: 12px; background: #2b2b2b; color: #f3f1ec; padding: 0 .9rem; font-weight: 700; }
   #dock .d-send { height: 2.75rem; border: 0; border-radius: 12px; background: var(--butter); color: var(--ink); padding: 0 1rem;
                   font-weight: 800; display: flex; gap: .4rem; align-items: center; }
@@ -988,7 +992,15 @@ function renderDock() {
   if (ph.compose) {
     const ctx = ph.ctx;
     const text = el('textarea', { value: draft, placeholder: ctx ? `About ${ctx}…` : 'Tell Claude anything', ariaLabel: 'Capture' });
-    const note = el('span', { className: 'd-ctx', textContent: ctx ? `Sent as "In the context of the ${ctx} project: …"` : 'Claude sorts it later.' });
+    // An error shows in the row; the explanation waits behind (i).
+    const note = el('span', { className: 'd-ctx', role: 'status' });
+    const tip = el('div', { className: 'd-tip', id: 'd-tip', hidden: true, textContent: ctx
+      ? `Sent as "In the context of the ${ctx} project: …" so Claude files it there. It waits in the inbox until Claude sorts it.`
+      : 'It waits in the inbox until Claude sorts it into tasks.' });
+    const info = el('button', { className: 'd-info', type: 'button', ariaLabel: 'About this capture', ariaExpanded: 'false' },
+      svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><path d="M12 7.6v.1"/>'));
+    info.setAttribute('aria-controls', 'd-tip');
+    info.onclick = () => { tip.hidden = !tip.hidden; info.ariaExpanded = String(!tip.hidden); text.focus(); };
     const send = el('button', { className: 'd-send', type: 'button', disabled: ph.sending }, 'Send', svg(ICON.send));
     const submit = async () => {
       const v = text.value.trim();
@@ -1000,14 +1012,14 @@ function renderDock() {
         renderDock();
         setTimeout(() => { ph.flash = ''; if (!ph.compose) renderDock(); }, 2400);
         load();
-      } catch (e) { ph.sending = false; send.disabled = false; note.textContent = 'Not captured: ' + e.message + '. Your text is still here.'; note.className = 'd-ctx err'; }
+      } catch (e) { ph.sending = false; send.disabled = false; note.textContent = 'Not captured: ' + e.message + '. Your text is still here.'; }
     };
     text.oninput = () => { draft = text.value; };
     text.onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submit(); } };
     send.onclick = submit;
     const cancel = el('button', { className: 'd-cancel', type: 'button', textContent: 'Cancel' });
     cancel.onclick = () => { ph.compose = false; renderDock(); };
-    dock.replaceChildren(text, el('div', { className: 'd-row' }, cancel, note, send));
+    dock.replaceChildren(tip, text, el('div', { className: 'd-row' }, cancel, info, note, send));
     text.focus();
     return;
   }
