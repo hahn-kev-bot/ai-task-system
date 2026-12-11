@@ -5,3 +5,4 @@ artifacts/
 data/
 .env
 *.sqlite*
+.impeccable/review/

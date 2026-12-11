@@ -3,109 +3,241 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tasks</title>
+<meta name="theme-color" content="#f3f1ec">
+<title>AI Tasks</title>
 <style>
   :root {
-    --bg: #f6f4ef; --surface: #fffdf8; --ink: #1f1d1a; --muted: #6f6a61; --line: #e2ddd2;
-    --accent: #1f6f5c; --accent-ink: #fff; --warn: #a23b1e; --chip: #ece7db;
-    color-scheme: light dark;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #161513; --surface: #1f1e1b; --ink: #ece8df; --muted: #a09a8e; --line: #33312c;
-            --accent: #5fc2a8; --accent-ink: #10201c; --warn: #f08a66; --chip: #2b2925; }
+    --ground: #f3f1ec; --side: #fbfaf6; --panel: #fffefb; --ink: #121212; --muted: #5b574f;
+    --line: #121212; --rule: #e4e0d6; --red: #d42a1e; --pill: #55524c; --focus: #1f57d6;
+    --sky: #cfe0fb; --peach: #fcd9c4; --lavender: #ddd3fa; --butter: #f8e7a6; --mint: #cdebd5; --rose: #f6cfd8;
+    --sky-card: #d7e6fc; --peach-card: #fde6d8; --lavender-card: #e8e1fc; --butter-card: #fbf0c6; --mint-card: #dcf1e2; --rose-card: #fadde4;
+    color-scheme: light;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink);
-         font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 44rem; margin: 0 auto; padding: 1rem 1rem 4rem; }
-  h1 { font-size: 1.1rem; margin: 0; letter-spacing: .01em; }
-  header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: .75rem; }
-  #status { color: var(--muted); font-size: .8rem; }
-  #status.err { color: var(--warn); }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--ground); color: var(--ink);
+         font: 16px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+         -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--sky); color: var(--ink); }
+  * { scrollbar-width: thin; scrollbar-color: #bdb8ad transparent; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  svg.i { width: 1.1rem; height: 1.1rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2;
+          stroke-linecap: round; stroke-linejoin: round; }
 
-  form.capture { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: .6rem; }
-  textarea { width: 100%; min-height: 3.2rem; resize: vertical; border: 0; outline: 0; background: transparent;
-             color: inherit; font: inherit; }
-  .capture-row { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
-  .hint { color: var(--muted); font-size: .8rem; }
-  button { font: inherit; border: 0; border-radius: 8px; padding: .45rem .9rem; cursor: pointer;
-           background: var(--accent); color: var(--accent-ink); font-weight: 600; }
-  button:disabled { opacity: .45; cursor: default; }
-  button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible
-    { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* ---- shell ---- */
+  .app { display: grid; grid-template-columns: 19rem 1fr; min-height: 100%; }
+  aside { background: var(--side); border-right: 2px solid var(--line); padding: 1.25rem .75rem 1rem;
+          display: flex; flex-direction: column; gap: 1.4rem; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  .brand { display: flex; align-items: center; gap: .6rem; padding: 0 .6rem; font-weight: 700; font-size: 1.05rem; }
+  .nav-group h2 { margin: 0 0 .35rem; padding: 0 .6rem; font-size: .74rem; font-weight: 700; letter-spacing: .07em;
+                  text-transform: uppercase; color: var(--muted); }
+  .nav-group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .15rem; }
+  .nav-item { display: flex; align-items: center; gap: .65rem; width: 100%; min-height: 2.6rem; padding: .35rem .6rem;
+              border: 0; border-radius: 10px; background: none; text-align: left; font-size: 1.02rem; text-decoration: none; }
+  .nav-item:hover { background: #ece9e1; }
+  .nav-item[aria-current="page"] { background: var(--ink); color: #fff; }
+  .nav-item .label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nav-item .count { font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .nav-item[aria-current="page"] .count { color: #d8d5cd; }
+  .nav-item .glyph { width: 1.6rem; display: grid; place-items: center; }
+  .sync { margin-top: auto; padding: .6rem .6rem 0; border-top: 1px solid var(--rule); font-size: .82rem; color: var(--muted);
+          display: flex; gap: .45rem; align-items: baseline; }
+  .sync .dot { width: .55rem; height: .55rem; border-radius: 50%; background: #3a9a5b; flex: none; transform: translateY(-1px); }
+  .sync.err { color: var(--red); }
+  .sync.err .dot { background: var(--red); }
+  .sync.off .dot { background: #b3ada1; }
 
-  details.inbox { margin-top: .75rem; color: var(--muted); font-size: .9rem; }
-  details.inbox summary { cursor: pointer; }
-  details.inbox li { margin: .35rem 0; color: var(--ink); white-space: pre-wrap; }
-  details.inbox ul { padding-left: 1.1rem; margin: .4rem 0 0; }
+  main { padding: 2rem clamp(1rem, 3vw, 2.5rem) 4rem; display: grid; gap: 1.5rem; align-content: start; min-width: 0;
+         max-width: 74rem; width: 100%; }
 
-  nav { display: flex; gap: .4rem; margin: 1.25rem 0 .5rem; overflow-x: auto; }
-  nav button { background: var(--chip); color: var(--ink); font-weight: 500; white-space: nowrap; }
-  nav button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
-  nav .count { opacity: .6; margin-left: .3rem; font-variant-numeric: tabular-nums; }
+  /* ---- tiles ---- */
+  .tile { width: 1.6rem; height: 1.6rem; border: 2px solid var(--line); border-radius: 6px; display: grid; place-items: center;
+          font-weight: 800; font-size: .8rem; flex: none; color: var(--ink); line-height: 1; }
+  .tile.big { width: 3.6rem; height: 3.6rem; border-width: 2.5px; border-radius: 12px; font-size: 1.6rem; background: #fff; }
+  .tile.sm { width: 1.15rem; height: 1.15rem; border-width: 1.5px; border-radius: 4px; font-size: .6rem; }
+  [data-tone="sky"] { --tone: var(--sky); --tone-card: var(--sky-card); }
+  [data-tone="peach"] { --tone: var(--peach); --tone-card: var(--peach-card); }
+  [data-tone="lavender"] { --tone: var(--lavender); --tone-card: var(--lavender-card); }
+  [data-tone="butter"] { --tone: var(--butter); --tone-card: var(--butter-card); }
+  [data-tone="mint"] { --tone: var(--mint); --tone-card: var(--mint-card); }
+  [data-tone="rose"] { --tone: var(--rose); --tone-card: var(--rose-card); }
+  .tile[data-tone] { background: var(--tone); }
 
-  h2 { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted);
-       margin: 1.4rem 0 .3rem; font-weight: 600; }
-  ul.tasks { list-style: none; margin: 0; padding: 0; background: var(--surface);
-             border: 1px solid var(--line); border-radius: 12px; }
-  ul.tasks li { display: flex; gap: .7rem; padding: .65rem .8rem; border-top: 1px solid var(--line); }
-  ul.tasks li:first-child { border-top: 0; }
-  ul.tasks input { width: 1.25rem; height: 1.25rem; margin: .15rem 0 0; accent-color: var(--accent); flex: none; }
-  .title { overflow-wrap: anywhere; }
-  li.done .title { text-decoration: line-through; color: var(--muted); }
-  .meta { display: flex; flex-wrap: wrap; gap: .35rem .6rem; font-size: .8rem; color: var(--muted); margin-top: .15rem; }
+  /* ---- header card ---- */
+  .head { background: var(--tone-card, var(--sky-card)); border: 2.5px solid var(--line); border-radius: 14px;
+          padding: 1.35rem 1.4rem; display: grid; gap: 1.1rem; transition: background-color .35s cubic-bezier(.2, .8, .2, 1); }
+  .head-top { display: flex; align-items: center; gap: 1.1rem; flex-wrap: wrap; }
+  .head-top .tile.big { background: #fff; }
+  .head-title { flex: 1 1 12rem; min-width: 0; }
+  .head h1 { margin: 0; font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.15; font-weight: 800; letter-spacing: -.02em;
+             overflow-wrap: anywhere; }
+  .head .sub { margin-top: .2rem; color: #3f3c36; font-size: .95rem; }
+  .head-links { display: flex; gap: .6rem; flex-wrap: wrap; }
+  .head .mobile-links { display: none; }
+  .btn { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .45rem 1.05rem; border-radius: 10px;
+         border: 2.5px solid var(--line); background: #fff; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .btn:hover { background: #f4f2ec; }
+  .btn.primary { background: var(--ink); color: #fff; }
+  .btn.primary:hover { background: #2c2c2c; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn.primary:disabled { opacity: 1; cursor: default; }
+  .btn svg { width: 1rem; height: 1rem; }
+
+  form.capture { display: flex; gap: .7rem; align-items: stretch; }
+  form.capture textarea { flex: 1; min-width: 0; min-height: 2.75rem; max-height: 10rem; resize: none; overflow-y: auto;
+         border: 2.5px solid var(--line); border-radius: 10px; background: #fff; padding: .5rem .8rem;
+         font: inherit; color: inherit; line-height: 1.4; }
+  form.capture textarea::placeholder { color: #6d685f; }
+  form.capture textarea:focus-visible { outline-offset: 1px; border-radius: 10px; }
+  .capture-note { font-size: .85rem; color: #3f3c36; margin-top: -.45rem; }
+  .capture-note:empty { display: none; }
+  .tile.big svg.i { width: 1.7rem; height: 1.7rem; stroke-width: 2; }
+  #nav { display: grid; gap: 1.25rem; }
+
+  /* ---- panels ---- */
+  .panel { background: var(--panel); border: 2.5px solid var(--line); border-radius: 14px; padding: 1.1rem 1.4rem .6rem; }
+  .panel-head { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin-bottom: .35rem; }
+  .panel-head h2 { margin: 0; font-size: 1.08rem; font-weight: 750; }
+  .panel-head a.title-link { text-decoration: none; display: flex; align-items: center; gap: .55rem; }
+  .panel-head a.title-link:hover h2 { text-decoration: underline; text-underline-offset: 3px; }
+  .panel-head .extra { color: var(--muted); font-size: .88rem; display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
+  .panel-head .extra a { color: var(--ink); text-underline-offset: 3px; }
+  .badge { display: inline-flex; align-items: center; gap: .35rem; background: var(--red); color: #fff; border: 2px solid var(--line);
+           border-radius: 8px; padding: .05rem .5rem; font-size: .82rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+  .badge::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: #fff; }
+  .pill { display: inline-block; border: 2px solid var(--pill); color: #34312c; border-radius: 8px; padding: 0 .5rem;
+          font-size: .8rem; font-weight: 650; background: #fff; line-height: 1.5; }
+  .empty { color: var(--muted); padding: .4rem 0 .9rem; margin: 0; }
+
+  ul.rows { list-style: none; margin: 0; padding: 0; }
+  ul.rows > li { display: flex; gap: .85rem; padding: .75rem 0; border-top: 1px solid var(--rule); align-items: flex-start; }
+  ul.rows > li:first-child { border-top: 0; }
+  .check { appearance: none; -webkit-appearance: none; width: 1.4rem; height: 1.4rem; margin: .05rem 0 0; flex: none;
+           border: 2.5px solid var(--line); border-radius: 6px; background: #fff; display: grid; place-items: center; cursor: pointer;
+           transition: background-color .15s; }
+  .check::after { content: ""; width: .7rem; height: .38rem; border: solid #fff; border-width: 0 0 2.5px 2.5px;
+                  transform: translateY(-1px) rotate(-45deg) scale(0); transition: transform .18s cubic-bezier(.2, .8, .2, 1); }
+  .check:checked { background: var(--ink); }
+  .check:checked::after { transform: translateY(-1px) rotate(-45deg) scale(1); }
+  .check:hover:not(:checked) { background: #f0ede6; }
+  .row-body { flex: 1; min-width: 0; }
+  .row-title { overflow-wrap: anywhere; }
+  li.done .row-title { text-decoration: line-through; color: var(--muted); }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .85rem; font-size: .85rem; color: var(--muted); margin-top: .2rem; }
   .meta:empty { display: none; }
-  .due.late { color: var(--warn); font-weight: 600; }
-  .tag { background: var(--chip); border-radius: 999px; padding: 0 .5rem; }
-  .meta a { color: var(--accent); text-decoration: none; }
-  .meta a:hover { text-decoration: underline; }
+  .meta a { color: var(--ink); text-decoration: underline; text-decoration-color: #b9b4a9; text-underline-offset: 3px; }
+  .meta a:hover { text-decoration-color: var(--ink); }
+  .meta .where { display: inline-flex; align-items: center; gap: .35rem; color: var(--ink); text-decoration: none; }
+  .due.late { color: var(--red); font-weight: 700; }
+  .due.today { color: var(--ink); font-weight: 650; }
+  .tag { border: 1.5px solid #b9b4a9; border-radius: 6px; padding: 0 .4rem; color: #3f3c36; }
   .meta a.google { display: inline-flex; align-items: center; gap: .3rem; }
   .meta a.google svg { width: .9rem; height: .9rem; flex: none; }
-  .notes { font-size: .85rem; color: var(--muted); white-space: pre-wrap; margin-top: .15rem; }
-  .empty { color: var(--muted); padding: 2rem 0; text-align: center; }
+  .notes { font-size: .87rem; color: var(--muted); white-space: pre-wrap; margin-top: .25rem; overflow-wrap: anywhere; }
+  .when { font-size: .82rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-  .pipeline { display: flex; gap: .4rem; overflow-x: auto; margin: .6rem 0 0; padding-bottom: .2rem; }
-  .pipeline .col { flex: 1 0 6.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: .45rem .55rem; }
-  .pipeline .col.empty-col { opacity: .55; }
-  .pipeline h3 { margin: 0 0 .25rem; font-size: .72rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
-  .pipeline a { display: block; font-size: .85rem; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
-  .pipeline a:hover { text-decoration: underline; }
-  .phead { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .6rem; margin: 1.4rem 0 .3rem; }
-  .phead h2 { margin: 0; }
-  .stage { font-size: .75rem; font-weight: 600; color: var(--accent); background: var(--chip); border-radius: 999px; padding: 0 .55rem; }
-  .phead .meta { margin: 0; }
-  .nothing { color: var(--muted); font-size: .85rem; padding: .2rem 0 0; }
+  /* ---- pipeline ---- */
+  .pipeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: .6rem; padding: .35rem 0 .8rem; }
+  .stage-col { border: 2px solid var(--rule); border-radius: 10px; padding: .55rem .6rem; min-height: 4.6rem; }
+  .stage-col.filled { border-color: var(--line); background: #fff; }
+  .stage-col h3 { margin: 0 0 .4rem; font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .stage-col a { display: flex; align-items: center; gap: .4rem; text-decoration: none; font-size: .9rem; font-weight: 600;
+                 padding: .1rem 0; overflow-wrap: anywhere; }
+  .stage-col a:hover span { text-decoration: underline; text-underline-offset: 3px; }
+
+  /* ---- phone ---- */
+  .topbar { display: none; }
+  .scrim { display: none; }
+  @media (max-width: 52rem) {
+    .app { grid-template-columns: 1fr; align-content: start; }
+    .btn.primary:disabled:hover { background: var(--ink); }
+    .topbar { display: flex; align-items: center; gap: .7rem; position: sticky; top: 0; z-index: 5; background: var(--side);
+              border-bottom: 2px solid var(--line); padding: .55rem .8rem; }
+    .topbar .where-now { display: flex; align-items: center; gap: .55rem; font-weight: 700; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #top-due .badge { text-decoration: none; }
+    .topbar .where-now .tile svg.i { width: .95rem; height: .95rem; }
+    .icon-btn { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border: 2px solid var(--line);
+                border-radius: 10px; background: #fff; }
+    aside { position: fixed; inset: 0 auto 0 0; width: min(19rem, 86vw); z-index: 20; transform: translateX(-105%);
+            transition: transform .28s cubic-bezier(.2, .8, .2, 1); visibility: hidden; }
+    .open aside { transform: none; visibility: visible; }
+    .scrim { display: block; position: fixed; inset: 0; background: rgb(18 18 18 / .35); z-index: 15; opacity: 0;
+             pointer-events: none; transition: opacity .28s; }
+    .open .scrim { opacity: 1; pointer-events: auto; }
+    main { padding: 1rem .8rem 3rem; gap: 1rem; }
+    .head { padding: 1rem; gap: .9rem; }
+    .tile.big { width: 2.9rem; height: 2.9rem; font-size: 1.3rem; }
+    .head-top { flex-wrap: nowrap; gap: .8rem; }
+    .head-title { flex-basis: 0; }
+    .head-top .head-links { display: none; }
+    .head .mobile-links { display: flex; }
+    .panel { padding: .9rem 1rem .4rem; }
+    form.capture .btn span { display: none; }
+    .pipeline.stages { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .pipeline.stages .stage-col { min-height: 0; padding: .2rem .55rem; border-radius: 8px; }
+    .pipeline.stages .stage-col h3 { margin: 0; }
+    .pipeline.stages .stage-col.filled { background: var(--ink); }
+    .pipeline.stages .stage-col.filled h3 { color: #fff; }
+    .pipeline.stages .stage-col .pill { display: none; }
+    form.capture .btn { padding: .45rem .8rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
-<main>
-  <header><h1>Tasks</h1><span id="status" role="status"></span></header>
-
-  <form class="capture" id="capture">
-    <textarea id="text" placeholder="Capture anything. Claude sorts it later." aria-label="Capture text"></textarea>
-    <div class="capture-row">
-      <span class="hint">Ctrl+Enter to capture</span>
-      <button id="send" disabled>Capture</button>
-    </div>
-  </form>
-  <details class="inbox" id="inbox" hidden><summary></summary><ul></ul></details>
-
-  <nav id="areas" aria-label="Areas"></nav>
-  <div id="board"></div>
-</main>
+<div class="app" id="app">
+  <header class="topbar">
+    <button class="icon-btn" id="menu" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="side">
+      <svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <span class="where-now" id="where-now">AI Tasks</span>
+    <span id="top-due"></span>
+  </header>
+  <div class="scrim" id="scrim"></div>
+  <aside id="side" aria-label="Navigation">
+    <div class="brand"><span class="tile" data-tone="sky">AI</span>AI Tasks</div>
+    <nav id="nav"></nav>
+    <div class="sync off" id="sync" role="status"><span class="dot"></span><span id="sync-text">Loading</span></div>
+  </aside>
+  <main id="main"></main>
+</div>
 
 <script>
 const $ = (id) => document.getElementById(id);
-const el = (tag, props = {}, ...kids) => {
+const el = (tag, { dataset, ...props } = {}, ...kids) => {
   const n = Object.assign(document.createElement(tag), props);
-  n.append(...kids.filter(k => k != null));
+  for (const [k, v] of Object.entries(dataset || {})) if (v != null) n.dataset[k] = v;
+  n.append(...kids.flat().filter(k => k != null && k !== false));
   return n;
 };
-let data = null;
-let area = localStorage.getItem('area');
-const justDone = new Set();   // completed here, kept visible until the next reload so a slip can be undone
+const svg = (paths, cls = 'i') => {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', cls); s.setAttribute('aria-hidden', 'true');
+  s.innerHTML = paths;
+  return s;
+};
+const ICON = {
+  due: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  inbox: '<path d="M4 13.5 6.5 5h11l2.5 8.5V19H4z"/><path d="M4 13.5h4.5l1 2h5l1-2H20"/>',
+  send: '<path d="M5 12h13M13 6l6 6-6 6"/>',
+  folder: '<path d="M3.5 7V18h17V8.5h-8.5L10 6H3.5z"/>',
+  doc: '<path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4"/>',
+  mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><path d="m4 6.5 8 6 8-6"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/>',
+};
+const GOOGLE_G = '<path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>'
+  + '<path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>'
+  + '<path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>'
+  + '<path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>';
 
-function status(text, err = false) { $('status').textContent = text; $('status').className = err ? 'err' : ''; }
+let data = null;
+let loadError = null;
+const justDone = new Set();   // completed here, kept visible until the next reload so a slip can be undone
+let draft = '';
+
+// ---- data -------------------------------------------------------------------------
 
 async function call(path, body) {
   const res = await fetch(path, body === undefined ? {} : {
@@ -116,24 +248,171 @@ async function call(path, body) {
 }
 
 async function load() {
-  try {
-    data = await call('/api/board');
-    status(data.sync?.error ? 'Not syncing with the server: ' + data.sync.error : '', !!data.sync?.error);
-    render();
-  } catch (e) { status(data ? 'Offline, showing the last copy' : e.message, true); }
+  try { data = await call('/api/board'); loadError = null; }
+  catch (e) { loadError = e.message; }
+  if (data) render(); else renderSync();
 }
 
+const open = (t) => t.state !== 'completed' && t.state !== 'cancelled';
+const visible = (t) => open(t) || justDone.has(t.id);
+const areaOf = (id) => data.areas.find(a => a.id === id);
+const projectOf = (id) => data.projects.find(p => p.id === id);
+const stageOf = (p) => (data.workflows?.[p.workflow] || []).find(s => s.name === p.stage);
+const live = (p) => p.workflow && p.stage && !stageOf(p)?.final;
+
+// ---- dates ------------------------------------------------------------------------
+
+const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const daysUntil = (due) => Math.round((new Date(due + 'T00:00') - today()) / 864e5);
 function dueLabel(due) {
-  const d = new Date(due + 'T00:00'), today = new Date(); today.setHours(0, 0, 0, 0);
-  const days = Math.round((d - today) / 864e5);
-  const text = days === 0 ? 'today' : days === 1 ? 'tomorrow' : days === -1 ? 'yesterday'
-    : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: d.getFullYear() === today.getFullYear() ? undefined : 'numeric' });
-  return el('span', { className: 'due' + (days < 0 ? ' late' : ''), textContent: (days < 0 ? 'was due ' : 'due ') + text });
+  const days = daysUntil(due), d = new Date(due + 'T00:00');
+  const date = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric',
+    year: d.getFullYear() === today().getFullYear() ? undefined : 'numeric' });
+  const text = days === 0 ? 'Due today' : days === 1 ? 'Due tomorrow' : days === -1 ? 'Due yesterday'
+    : days < 0 ? `Was due ${date}` : days < 7 ? `Due ${d.toLocaleDateString(undefined, { weekday: 'long' })}` : `Due ${date}`;
+  return el('span', { className: 'due' + (days < 0 ? ' late' : days === 0 ? ' today' : ''), textContent: text });
+}
+function ago(iso) {
+  const s = Math.max(0, (Date.now() - new Date(iso)) / 1000);
+  if (s < 45) return 'just now';
+  if (s < 3600) return Math.round(s / 60) + ' min ago';
+  if (s < 86400) return Math.round(s / 3600) + ' h ago';
+  const d = Math.round(s / 86400);
+  return d === 1 ? 'yesterday' : d + ' days ago';
+}
+function daysIn(p) {
+  if (!p.stageSince) return null;
+  const d = Math.floor((Date.now() - new Date(p.stageSince)) / 864e5);
+  return d < 1 ? 'since today' : d === 1 ? 'for 1 day' : `for ${d} days`;
 }
 
-function taskRow(t) {
+// ---- identity: every area and project keeps one colour and letter ----------------------
+
+const TONES = ['sky', 'peach', 'lavender', 'butter', 'mint', 'rose'];
+function tone(id) { let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return TONES[h % TONES.length]; }
+const letter = (name) => (name.match(/[A-Za-z0-9]/)?.[0] || '•').toUpperCase();
+const tile = (thing, size = '') => el('span', { className: 'tile ' + size, textContent: letter(thing.name),
+  ariaHidden: 'true', dataset: { tone: tone(thing.id) } });
+
+// ---- routing ------------------------------------------------------------------------
+
+function route() {
+  const [kind, id] = location.hash.replace(/^#\/?/, '').split('/');
+  if (kind === 'inbox') return { kind };
+  if (kind === 'area' && data?.areas.some(a => a.id === id)) return { kind, id };
+  if (kind === 'project' && data?.projects.some(p => p.id === id)) return { kind, id };
+  return { kind: 'due' };
+}
+const href = (r) => r.kind === 'due' ? '#due' : r.kind === 'inbox' ? '#inbox' : `#${r.kind}/${r.id}`;
+
+// ---- render -------------------------------------------------------------------------
+
+function render() {
+  renderNav();
+  renderSync();
+  const r = route();
+  const view = r.kind === 'inbox' ? inboxView() : r.kind === 'area' ? areaView(areaOf(r.id))
+    : r.kind === 'project' ? projectView(projectOf(r.id)) : dueView();
+  const focused = document.activeElement?.id === 'capture-text';
+  $('main').replaceChildren(...view);
+  const thing = r.kind === 'area' ? areaOf(r.id) : r.kind === 'project' ? projectOf(r.id) : null;
+  document.title = thing ? thing.name : r.kind === 'inbox' ? 'Inbox' : 'Due now';
+  $('where-now').replaceChildren(thing ? tile(thing) : el('span', { className: 'tile', dataset: { tone: r.kind === 'inbox' ? 'butter' : 'sky' } },
+    svg(r.kind === 'inbox' ? ICON.inbox : ICON.due)), document.title);
+  if (focused) { const t = $('capture-text'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
+}
+
+function navItem(r, glyph, label, count, countIsAlarm = false) {
+  const current = href(route()) === href(r);
+  return el('li', {}, el('a', { className: 'nav-item', href: href(r), ariaCurrent: current ? 'page' : null },
+    el('span', { className: 'glyph' }, glyph), el('span', { className: 'label', textContent: label }),
+    count ? (countIsAlarm ? el('span', { className: 'badge', textContent: count, title: count + ' overdue' })
+      : el('span', { className: 'count', textContent: count })) : null));
+}
+
+function renderNav() {
+  const tasks = data.tasks.filter(open);
+  const late = tasks.filter(t => t.due && daysUntil(t.due) < 0).length;
+  const now = tasks.filter(t => t.due && daysUntil(t.due) <= 0).length;
+  const groups = [el('div', { className: 'nav-group' }, el('ul', {},
+    navItem({ kind: 'due' }, svg(ICON.due), 'Due now', late || now, late > 0),
+    navItem({ kind: 'inbox' }, svg(ICON.inbox), 'Inbox', data.inbox.length)))];
+  $('top-due').replaceChildren(late && route().kind !== 'due'
+    ? el('a', { className: 'badge', href: '#due', textContent: late, ariaLabel: `${late} overdue. Show Due now.` }) : '');
+  for (const a of data.areas) {
+    const projects = data.projects.filter(p => p.areaId === a.id
+      && (live(p) || tasks.some(t => t.projectId === p.id)));
+    groups.push(el('div', { className: 'nav-group' },
+      el('h2', { textContent: a.name }),
+      el('ul', {},
+        navItem({ kind: 'area', id: a.id }, tile(a), 'Everything in ' + a.name, tasks.filter(t => t.areaId === a.id).length),
+        ...projects.map(p => navItem({ kind: 'project', id: p.id }, tile(p), p.name,
+          tasks.filter(t => t.projectId === p.id).length)))));
+  }
+  $('nav').replaceChildren(...groups);
+}
+
+function renderSync() {
+  const box = $('sync');
+  const s = data?.sync;
+  let cls = 'sync', text;
+  if (loadError) { cls += ' err'; text = data ? 'Offline. Showing the last copy.' : loadError; }
+  else if (!s) { cls += ' off'; text = 'This device only, not syncing'; }
+  else if (s.error) { cls += ' err'; text = 'Not syncing: ' + s.error; }
+  else text = s.lastSuccess ? 'Synced ' + ago(s.lastSuccess) : 'Waiting for the first sync';
+  box.className = cls;
+  $('sync-text').textContent = text;
+}
+
+// ---- header card: where you are, plus capture --------------------------------------
+
+function head({ glyph, title, sub, links = [], toneKey }) {
+  const text = el('textarea', { id: 'capture-text', rows: 1, value: draft,
+    placeholder: innerWidth < 600 ? 'Capture anything' : 'Capture anything. Claude sorts it later.', ariaLabel: 'Capture' });
+  const send = el('button', { className: 'btn primary', type: 'submit', disabled: !draft.trim(), ariaLabel: 'Capture' },
+    svg(ICON.send), el('span', { textContent: 'Capture' }));
+  const note = el('div', { className: 'capture-note', role: 'status' });
+  const grow = () => { text.style.height = 'auto'; text.style.height = text.scrollHeight + 4 + 'px'; };
+  text.oninput = () => { draft = text.value; send.disabled = !draft.trim(); note.textContent = ''; grow(); };
+  text.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } };
+  const form = el('form', { className: 'capture' }, text, send);
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    if (!draft.trim()) return;
+    send.disabled = true;
+    try {
+      await call('/api/capture', { text: draft });
+      draft = ''; text.value = ''; grow();
+      note.textContent = 'Captured. It waits in the inbox until Claude sorts it.';
+      await load();
+      $('capture-note') && ($('capture-note').textContent = note.textContent);
+    } catch (err) { note.textContent = 'Not captured: ' + err.message + '. Your text is still here.'; send.disabled = false; }
+  };
+  note.id = 'capture-note';
+  requestAnimationFrame(grow);
+  return el('section', { className: 'head', dataset: { tone: toneKey }, ariaLabel: title },
+    el('div', { className: 'head-top' }, glyph,
+      el('div', { className: 'head-title' }, el('h1', { textContent: title }), sub ? el('div', { className: 'sub', textContent: sub }) : null),
+      links.length ? el('div', { className: 'head-links' }, ...links) : null),
+    form, note,
+    links.length ? el('div', { className: 'head-links mobile-links' }, ...links.map(l => l.cloneNode(true))) : null);
+}
+
+const bigGlyph = (paths, toneKey) => el('span', { className: 'tile big', dataset: { tone: toneKey } }, svg(paths));
+
+// ---- task rows ----------------------------------------------------------------------
+
+function googleLink(l) {
+  const where = l.kind === 'email' ? 'Gmail' : l.kind === 'keep-note' ? 'Keep' : 'Google Tasks';
+  const a = el('a', { className: 'google', href: l.url, target: '_blank', rel: 'noopener',
+    title: 'From Google Tasks. Opens in ' + where + '.' }, svg(GOOGLE_G, ''), where);
+  a.firstChild.setAttribute('viewBox', '0 0 48 48');
+  return a;
+}
+
+function taskRow(t, { showWhere = false } = {}) {
   const done = t.state === 'completed';
-  const box = el('input', { type: 'checkbox', checked: done, ariaLabel: 'Done: ' + t.title });
+  const box = el('input', { type: 'checkbox', className: 'check', checked: done, ariaLabel: 'Done: ' + t.title });
   box.onchange = async () => {
     box.disabled = true;
     try {
@@ -141,117 +420,142 @@ function taskRow(t) {
       Object.assign(t, updated, { completedAt: updated.completedAt ?? null });
       box.checked ? justDone.add(t.id) : justDone.delete(t.id);
       render();
-    } catch (e) { box.checked = !box.checked; status(e.message, true); }
+    } catch (e) { box.checked = !box.checked; loadError = 'Not saved: ' + e.message; renderSync(); }
     box.disabled = false;
   };
+  const p = t.projectId && projectOf(t.projectId);
+  const where = showWhere ? (p ? el('a', { className: 'where', href: href({ kind: 'project', id: p.id }) }, tile(p, 'sm'), p.name)
+    : el('a', { className: 'where', href: href({ kind: 'area', id: t.areaId }) }, tile(areaOf(t.areaId), 'sm'), areaOf(t.areaId)?.name)) : null;
   const meta = el('div', { className: 'meta' },
-    t.due ? dueLabel(t.due) : null,
+    t.due ? dueLabel(t.due) : null, where,
     ...(t.tags || []).map(x => el('span', { className: 'tag', textContent: x })),
-    ...data.links.filter(l => l.taskId === t.id).map(l => l.externalId?.startsWith('gtask:') ? googleLink(l) :
-      el('a', { href: l.url, target: '_blank', rel: 'noopener', textContent: l.label + (l.state ? ` (${l.state})` : '') })));
+    ...data.links.filter(l => l.taskId === t.id).map(l => l.externalId?.startsWith('gtask:') ? googleLink(l)
+      : el('a', { href: l.url, target: '_blank', rel: 'noopener', textContent: l.label + (l.state ? ` (${l.state})` : '') })));
   return el('li', { className: done ? 'done' : '' }, box,
-    el('div', {}, el('div', { className: 'title', textContent: t.title }), meta,
+    el('div', { className: 'row-body' }, el('div', { className: 'row-title', textContent: t.title }), meta,
       t.notes ? el('div', { className: 'notes', textContent: t.notes }) : null));
 }
 
-const GOOGLE_G = '<svg viewBox="0 0 48 48" aria-hidden="true">'
-  + '<path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>'
-  + '<path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>'
-  + '<path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>'
-  + '<path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+const byDue = (a, b) => (a.due || '9999').localeCompare(b.due || '9999') || a.title.localeCompare(b.title);
 
-/** A task imported from Google Tasks: the G mark, and a short name for where it opens (its label repeats the title). */
-function googleLink(l) {
-  const where = l.kind === 'email' ? 'Gmail' : l.kind === 'keep-note' ? 'Keep' : 'Google Tasks';
-  const a = el('a', { className: 'google', href: l.url, target: '_blank', rel: 'noopener',
-    title: 'From Google Tasks. Opens in ' + where + '.' });
-  a.innerHTML = GOOGLE_G;
-  a.append(where);
-  return a;
+function panel({ title, titleHref, glyph, extra = [], body }) {
+  const h = el('h2', { textContent: title });
+  return el('section', { className: 'panel' },
+    el('div', { className: 'panel-head' },
+      titleHref ? el('a', { className: 'title-link', href: titleHref }, glyph, h) : [glyph, h],
+      extra.length ? el('div', { className: 'extra' }, ...extra) : null),
+    body);
+}
+const rows = (tasks, opts) => el('ul', { className: 'rows' }, ...tasks.map(t => taskRow(t, opts)));
+const empty = (text) => el('p', { className: 'empty', textContent: text });
+
+// ---- views --------------------------------------------------------------------------
+
+function dueView() {
+  const dated = data.tasks.filter(t => visible(t) && t.due).sort(byDue);
+  const late = dated.filter(t => daysUntil(t.due) < 0);
+  const now = dated.filter(t => daysUntil(t.due) === 0);
+  const soon = dated.filter(t => daysUntil(t.due) > 0 && daysUntil(t.due) <= 7);
+  const parts = [late.length && `${late.length} overdue`, `${now.length} due today`, soon.length && `${soon.length} this week`].filter(Boolean);
+  const out = [head({ glyph: bigGlyph(ICON.due, 'sky'), title: 'Due now', sub: parts.join(' · '), toneKey: 'sky' })];
+  if (late.length) out.push(panel({ title: 'Overdue', extra: [el('span', { className: 'badge', textContent: late.length })],
+    body: rows(late, { showWhere: true }) }));
+  out.push(panel({ title: 'Today', body: now.length ? rows(now, { showWhere: true }) : empty('Nothing due today.') }));
+  out.push(panel({ title: 'Next 7 days', body: soon.length ? rows(soon, { showWhere: true })
+    : empty('Nothing dated this week. Undated tasks live in their areas.') }));
+  return out;
 }
 
-function render() {
-  const inbox = $('inbox');
-  inbox.hidden = data.inbox.length === 0;
-  inbox.querySelector('summary').textContent =
-    `${data.inbox.length} captured, waiting for Claude`;
-  inbox.querySelector('ul').replaceChildren(...data.inbox.map(e => el('li', { textContent: e.text })));
+function inboxView() {
+  const out = [head({ glyph: bigGlyph(ICON.inbox, 'butter'), title: 'Inbox', toneKey: 'butter',
+    sub: data.inbox.length ? `${data.inbox.length} waiting for Claude to sort` : 'Nothing waiting' })];
+  out.push(panel({ title: 'Captured', body: data.inbox.length
+    ? el('ul', { className: 'rows' }, ...data.inbox.map(e => el('li', {},
+        el('div', { className: 'row-body' }, el('div', { className: 'row-title', textContent: e.text, style: 'white-space: pre-wrap' })),
+        el('span', { className: 'when', textContent: ago(e.capturedAt) }))))
+    : empty('Captures wait here until Claude turns them into tasks.') }));
+  return out;
+}
 
-  if (!data.areas.some(a => a.id === area)) area = data.areas[0]?.id ?? null;
-  const open = (t) => t.state !== 'completed' && t.state !== 'cancelled';
-  $('areas').replaceChildren(...data.areas.map(a => {
-    const b = el('button', { type: 'button', textContent: a.name, ariaPressed: String(a.id === area) },
-      el('span', { className: 'count', textContent: data.tasks.filter(t => t.areaId === a.id && open(t)).length }));
-    b.onclick = () => { area = a.id; localStorage.setItem('area', area); render(); };
-    return b;
-  }));
+function projectLinks(p, asButtons) {
+  return data.links.filter(l => l.projectId === p.id).map(l => {
+    const icon = l.kind === 'drive-folder' ? ICON.folder : l.kind === 'doc' ? ICON.doc : l.kind === 'email' ? ICON.mail : ICON.link;
+    return asButtons ? el('a', { className: 'btn', href: l.url, target: '_blank', rel: 'noopener' }, svg(icon), l.label)
+      : el('a', { href: l.url, target: '_blank', rel: 'noopener', textContent: l.label });
+  });
+}
 
-  const board = $('board');
-  if (!area) {
-    board.replaceChildren(el('p', { className: 'empty', textContent: 'No areas yet. Ask Claude to create Home and Work.' }));
-    return;
+function projectFacts(p) {
+  return [p.stage ? el('span', { className: 'pill', textContent: p.stage, title: `In ${p.stage} ${daysIn(p) || ''}`.trim() }) : null,
+    p.client ? el('span', { textContent: p.client }) : null];
+}
+
+function areaView(a) {
+  const tasks = data.tasks.filter(t => t.areaId === a.id && visible(t));
+  const projects = data.projects.filter(p => p.areaId === a.id && (live(p) || tasks.some(t => t.projectId === p.id)));
+  const openCount = tasks.filter(open).length;
+  const out = [head({ glyph: tile(a, 'big'), title: a.name, toneKey: tone(a.id),
+    sub: `${openCount} open task${openCount === 1 ? '' : 's'}` + (projects.length ? ` · ${projects.length} project${projects.length === 1 ? '' : 's'}` : '') })];
+  const urgency = (list) => Math.min(...list.filter(t => t.due && open(t)).map(t => daysUntil(t.due)), 99);
+  const loose = tasks.filter(t => !t.projectId).sort(byDue);
+  const groups = [];
+  if (loose.length || !projects.length)
+    groups.push([urgency(loose), panel({ title: 'Not in a project', body: loose.length ? rows(loose) : empty('Nothing open here.') })]);
+  for (const p of projects) {
+    const mine = tasks.filter(t => t.projectId === p.id).sort(byDue);
+    groups.push([urgency(mine), panel({ title: p.name, titleHref: href({ kind: 'project', id: p.id }), glyph: tile(p),
+      extra: [...projectFacts(p), ...projectLinks(p, false)],
+      body: mine.length ? rows(mine) : empty('No open tasks.') })]);
   }
-  const mine = data.tasks.filter(t => t.areaId === area && (open(t) || justDone.has(t.id)));
-  const projects = data.projects.filter(p => p.areaId === area);
-  // A project on a workflow shows while it is live, even with no open tasks; a finished one only with tasks.
-  const live = (p) => p.workflow && p.stage && !stageOf(p)?.final;
-  const groups = [{ project: null, tasks: mine.filter(t => !t.projectId) },
-    ...projects.map(p => ({ project: p, tasks: mine.filter(t => t.projectId === p.id) }))]
-    .filter(g => g.tasks.length || (g.project && live(g.project)));
-  board.replaceChildren(...[pipeline(projects.filter(live))].filter(Boolean), ...(groups.length ? groups.flatMap(g => [
-    g.project ? projectHead(g.project) : null,
-    g.tasks.length ? el('ul', { className: 'tasks' }, ...g.tasks.map(taskRow))
-      : el('p', { className: 'nothing', textContent: 'No open tasks.' })]).filter(Boolean)
-    : [el('p', { className: 'empty', textContent: 'Nothing open here.' })]));
+  // Panels holding something overdue or due today come first; the rest keep their order.
+  out.push(...groups.filter(g => g[0] <= 0).sort((x, y) => x[0] - y[0]).map(g => g[1]), ...groups.filter(g => g[0] > 0).map(g => g[1]));
+  const flowing = projects.filter(live);
+  for (const f of [...new Set(flowing.map(p => p.workflow))]) {
+    const stages = (data.workflows?.[f] || []).filter(s => !s.final);
+    out.push(panel({ title: f[0].toUpperCase() + f.slice(1) + ' pipeline', body: el('div', { className: 'pipeline' },
+      ...stages.map(s => {
+        const here = flowing.filter(p => p.workflow === f && p.stage === s.name);
+        return el('div', { className: 'stage-col' + (here.length ? ' filled' : '') }, el('h3', { textContent: s.name }),
+          ...here.map(p => el('a', { href: href({ kind: 'project', id: p.id }), title: `${p.name}, in ${s.name} ${daysIn(p) || ''}` },
+            tile(p, 'sm'), el('span', { textContent: p.name }))));
+      })) }));
+  }
+  return out;
 }
 
-function stageOf(p) { return (data.workflows?.[p.workflow] || []).find(s => s.name === p.stage); }
-
-function daysIn(p) {
-  if (!p.stageSince) return '';
-  const d = Math.floor((Date.now() - new Date(p.stageSince)) / 864e5);
-  return d < 1 ? 'today' : d === 1 ? '1 day' : d + ' days';
+function projectView(p) {
+  const a = areaOf(p.areaId);
+  const tasks = data.tasks.filter(t => t.projectId === p.id && visible(t)).sort(byDue);
+  const sub = [a?.name, p.client, p.workflow && p.stage ? `${p.stage} ${daysIn(p) || ''}`.trim() : null].filter(Boolean).join(' · ');
+  const out = [head({ glyph: tile(p, 'big'), title: p.name, sub, toneKey: tone(p.id), links: projectLinks(p, true) })];
+  out.push(panel({ title: 'Tasks', body: tasks.length ? rows(tasks) : empty('No open tasks. Claude adds the next stage\'s tasks when the project moves on.') }));
+  if (p.workflow) {
+    const stages = data.workflows?.[p.workflow] || [];
+    const at = stages.findIndex(s => s.name === p.stage);
+    out.push(panel({ title: p.workflow[0].toUpperCase() + p.workflow.slice(1) + ' stages',
+      body: el('div', { className: 'pipeline stages' }, ...stages.filter(s => !s.final).map((s, i) =>
+        el('div', { className: 'stage-col' + (i === at ? ' filled' : ''), ariaCurrent: i === at ? 'step' : null },
+          el('h3', { textContent: s.name }),
+          i === at ? el('span', { className: 'pill', textContent: daysIn(p) ? 'Here ' + daysIn(p) : 'Here' })
+            : null))) }));
+  }
+  return out;
 }
 
-function projectHead(p) {
-  const links = data.links.filter(l => l.projectId === p.id).map(l =>
-    el('a', { href: l.url, target: '_blank', rel: 'noopener', textContent: l.label }));
-  return el('div', { className: 'phead', id: 'p-' + p.id },
-    el('h2', { textContent: p.name }),
-    p.stage ? el('span', { className: 'stage', textContent: p.stage, title: 'In this stage for ' + daysIn(p) }) : null,
-    el('div', { className: 'meta' }, p.client ? el('span', { textContent: p.client }) : null, ...links));
-}
+// ---- phone navigation ---------------------------------------------------------------
 
-/** One column per stage of each workflow used in this area, finished stages left out. */
-function pipeline(projects) {
-  if (!projects.length) return null;
-  const flows = [...new Set(projects.map(p => p.workflow))];
-  return el('div', {}, ...flows.map(f => el('div', { className: 'pipeline', ariaLabel: f + ' pipeline' },
-    ...(data.workflows?.[f] || []).filter(s => !s.final).map(s => {
-      const here = projects.filter(p => p.workflow === f && p.stage === s.name);
-      return el('div', { className: 'col' + (here.length ? '' : ' empty-col') },
-        el('h3', { textContent: s.name }),
-        ...here.map(p => el('a', { href: '#p-' + p.id, textContent: p.name, title: daysIn(p) + ' in ' + s.name })));
-    }))));
+function setMenu(openNow) {
+  $('app').classList.toggle('open', openNow);
+  $('menu').setAttribute('aria-expanded', String(openNow));
+  if (openNow) $('nav').querySelector('[aria-current="page"]')?.focus();
 }
-
-const text = $('text'), send = $('send');
-text.oninput = () => { send.disabled = !text.value.trim(); };
-text.onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('capture').requestSubmit(); };
-$('capture').onsubmit = async (e) => {
-  e.preventDefault();
-  if (!text.value.trim()) return;
-  send.disabled = true;
-  try {
-    await call('/api/capture', { text: text.value });
-    text.value = '';
-    status('Captured');
-    await load();
-  } catch (err) { status(err.message, true); send.disabled = false; }
-};
+$('menu').onclick = () => setMenu(true);
+$('scrim').onclick = () => setMenu(false);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('app').classList.contains('open')) { setMenu(false); $('menu').focus(); } });
+window.addEventListener('hashchange', () => { setMenu(false); if (data) { render(); window.scrollTo(0, 0); } });
 
 load();
-setInterval(() => { if (!document.hidden) load(); }, 30000);
+setInterval(() => { if (!document.hidden && document.activeElement?.id !== 'capture-text') load(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 </script>
 </body>

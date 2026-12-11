@@ -1,0 +1,595 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T18:05:51+00:00",
+  "title": "Design System: AI Tasks",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "primary",
+        "displayName": "Desk Ink",
+        "canonical": "oklch(18.2% 0.000 90)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#aeaeae",
+          "#d1d1d1",
+          "#eeeeee"
+        ]
+      },
+      "red": {
+        "role": "secondary",
+        "displayName": "Overdue Red",
+        "canonical": "oklch(56.5% 0.206 29)",
+        "tonalRamp": [
+          "#2c0000",
+          "#580000",
+          "#870000",
+          "#ba2218",
+          "#e94839",
+          "#ff7c6a",
+          "#ffa895",
+          "#ffccba"
+        ]
+      },
+      "focus": {
+        "role": "secondary",
+        "displayName": "Focus Blue",
+        "canonical": "oklch(50.4% 0.204 263)",
+        "tonalRamp": [
+          "#000039",
+          "#001b67",
+          "#113b99",
+          "#295cce",
+          "#4681ff",
+          "#72aaff",
+          "#9ccfff",
+          "#c0eeff"
+        ]
+      },
+      "sky": {
+        "role": "tertiary",
+        "displayName": "Sky",
+        "canonical": "oklch(90.2% 0.041 260)",
+        "tonalRamp": [
+          "#060b15",
+          "#1e2734",
+          "#3b4657",
+          "#59677c",
+          "#7b8aa2",
+          "#a1afc5",
+          "#c5d2e6",
+          "#e4efff"
+        ]
+      },
+      "peach": {
+        "role": "tertiary",
+        "displayName": "Peach",
+        "canonical": "oklch(90.9% 0.048 53)",
+        "tonalRamp": [
+          "#140803",
+          "#332217",
+          "#564032",
+          "#7b5f4f",
+          "#a1826f",
+          "#c4a796",
+          "#e5cbbc",
+          "#ffe9dc"
+        ]
+      },
+      "lavender": {
+        "role": "tertiary",
+        "displayName": "Lavender",
+        "canonical": "oklch(88.7% 0.054 297)",
+        "tonalRamp": [
+          "#0d0816",
+          "#282336",
+          "#474059",
+          "#69607f",
+          "#8c83a6",
+          "#b1a8c8",
+          "#d3cce9",
+          "#f0eaff"
+        ]
+      },
+      "butter": {
+        "role": "tertiary",
+        "displayName": "Butter",
+        "canonical": "oklch(92.7% 0.085 95)",
+        "tonalRamp": [
+          "#110a00",
+          "#2f2600",
+          "#504415",
+          "#74662e",
+          "#98894d",
+          "#bcae79",
+          "#ddd1a3",
+          "#faefc5"
+        ]
+      },
+      "mint": {
+        "role": "tertiary",
+        "displayName": "Mint",
+        "canonical": "oklch(91.2% 0.043 154)",
+        "tonalRamp": [
+          "#040e07",
+          "#1b2b20",
+          "#374b3d",
+          "#556d5c",
+          "#76917e",
+          "#9db5a3",
+          "#c2d8c7",
+          "#e1f4e6"
+        ]
+      },
+      "rose": {
+        "role": "tertiary",
+        "displayName": "Rose",
+        "canonical": "oklch(89.0% 0.045 3)",
+        "tonalRamp": [
+          "#14070a",
+          "#332025",
+          "#563d43",
+          "#7b5c64",
+          "#a17e87",
+          "#c4a4ac",
+          "#e5c8cf",
+          "#ffe7ed"
+        ]
+      },
+      "sky-card": {
+        "role": "tertiary",
+        "displayName": "Sky Card",
+        "canonical": "oklch(92.0% 0.034 258)",
+        "tonalRamp": [
+          "#070b13",
+          "#202732",
+          "#3c4654",
+          "#5b6778",
+          "#7d8a9e",
+          "#a3afc1",
+          "#c7d2e2",
+          "#e5effe"
+        ]
+      },
+      "peach-card": {
+        "role": "tertiary",
+        "displayName": "Peach Card",
+        "canonical": "oklch(94.0% 0.031 53)",
+        "tonalRamp": [
+          "#110905",
+          "#2f241d",
+          "#504239",
+          "#746257",
+          "#998578",
+          "#bcaa9f",
+          "#decdc3",
+          "#faebe2"
+        ]
+      },
+      "lavender-card": {
+        "role": "tertiary",
+        "displayName": "Lavender Card",
+        "canonical": "oklch(92.3% 0.037 298)",
+        "tonalRamp": [
+          "#0c0913",
+          "#282431",
+          "#474253",
+          "#686277",
+          "#8b859d",
+          "#b0aac0",
+          "#d3cee1",
+          "#f0ebfd"
+        ]
+      },
+      "butter-card": {
+        "role": "tertiary",
+        "displayName": "Butter Card",
+        "canonical": "oklch(95.3% 0.056 95)",
+        "tonalRamp": [
+          "#0f0b00",
+          "#2c2610",
+          "#4c4529",
+          "#6f6644",
+          "#938964",
+          "#b7ae8c",
+          "#d9d1b3",
+          "#f6efd4"
+        ]
+      },
+      "mint-card": {
+        "role": "tertiary",
+        "displayName": "Mint Card",
+        "canonical": "oklch(93.9% 0.030 155)",
+        "tonalRamp": [
+          "#060d08",
+          "#1f2922",
+          "#3b493f",
+          "#5a6b5f",
+          "#7c8f81",
+          "#a2b3a7",
+          "#c6d6cb",
+          "#e5f3e9"
+        ]
+      },
+      "rose-card": {
+        "role": "tertiary",
+        "displayName": "Rose Card",
+        "canonical": "oklch(92.3% 0.033 1)",
+        "tonalRamp": [
+          "#12080b",
+          "#302226",
+          "#523f44",
+          "#765f65",
+          "#9b8188",
+          "#bea7ad",
+          "#e0cbd0",
+          "#fce9ed"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Warm Ground",
+        "canonical": "oklch(95.8% 0.007 89)",
+        "tonalRamp": [
+          "#0c0b08",
+          "#282623",
+          "#464541",
+          "#686662",
+          "#8b8984",
+          "#b0aea9",
+          "#d3d1cc",
+          "#f0eee9"
+        ]
+      },
+      "side": {
+        "role": "neutral",
+        "displayName": "Sidebar Paper",
+        "canonical": "oklch(98.5% 0.005 95)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#272623",
+          "#464542",
+          "#676663",
+          "#8a8985",
+          "#afaeaa",
+          "#d2d1cd",
+          "#efeeea"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel White",
+        "canonical": "oklch(99.7% 0.004 91)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#272624",
+          "#464543",
+          "#676663",
+          "#8a8986",
+          "#afaeab",
+          "#d2d1ce",
+          "#efeeeb"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "Pure White",
+        "canonical": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#aeaeae",
+          "#d1d1d1",
+          "#eeeeee"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Stone",
+        "canonical": "oklch(45.8% 0.014 85)",
+        "tonalRamp": [
+          "#0d0b06",
+          "#29261f",
+          "#49443c",
+          "#6b655a",
+          "#8f887c",
+          "#b3ada2",
+          "#d5d0c6",
+          "#f2eee5"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "oklch(35.7% 0.011 85)",
+        "tonalRamp": [
+          "#0d0b06",
+          "#29261f",
+          "#49443c",
+          "#6b655a",
+          "#8f887c",
+          "#b3ada2",
+          "#d5d0c6",
+          "#f2eee5"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(90.7% 0.014 89)",
+        "tonalRamp": [
+          "#0d0b06",
+          "#29261f",
+          "#48453c",
+          "#6a665a",
+          "#8e897c",
+          "#b2aea2",
+          "#d5d1c6",
+          "#f2eee5"
+        ]
+      },
+      "stroke-soft": {
+        "role": "neutral",
+        "displayName": "Soft Stroke",
+        "canonical": "oklch(77.1% 0.016 86)",
+        "tonalRamp": [
+          "#0d0b06",
+          "#29261f",
+          "#49453c",
+          "#6b665a",
+          "#8e897c",
+          "#b3ada2",
+          "#d5d1c6",
+          "#f2eee5"
+        ]
+      },
+      "hover-wash": {
+        "role": "neutral",
+        "displayName": "Hover Wash",
+        "canonical": "oklch(93.4% 0.011 90)",
+        "tonalRamp": [
+          "#0d0b06",
+          "#29261f",
+          "#48453c",
+          "#6a665a",
+          "#8e897c",
+          "#b2aea2",
+          "#d5d1c6",
+          "#f2eee5"
+        ]
+      },
+      "pill": {
+        "role": "neutral",
+        "displayName": "Pill Grey",
+        "canonical": "oklch(43.9% 0.010 85)",
+        "tonalRamp": [
+          "#0d0b06",
+          "#29261f",
+          "#49443c",
+          "#6b655a",
+          "#8f887c",
+          "#b3ada2",
+          "#d5d0c6",
+          "#f2eee5"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "View title in the header card, one per screen."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Panel titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Task titles, captured text, nav labels."
+      },
+      "body-sm": {
+        "displayName": "Body Small",
+        "purpose": "Row meta, counts, sync line, notes."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase sidebar group headings and pipeline stage names."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Button text."
+      }
+    },
+    "shadows": [],
+    "borders": [
+      {
+        "name": "outline-heavy",
+        "value": "2.5px solid #121212",
+        "purpose": "Panels, header card, buttons, input, checkbox, big tile."
+      },
+      {
+        "name": "outline",
+        "value": "2px solid #121212",
+        "purpose": "Tiles, sidebar and top-bar edge, badges, filled pipeline stages."
+      },
+      {
+        "name": "outline-soft",
+        "value": "1.5px solid #b9b4a9",
+        "purpose": "Tags."
+      },
+      {
+        "name": "hairline",
+        "value": "1px solid #e4e0d6",
+        "purpose": "Row dividers."
+      }
+    ],
+    "focus": {
+      "value": "3px solid #1f57d6",
+      "offset": "2px (1px on the capture field)"
+    },
+    "scrim": {
+      "value": "rgb(18 18 18 / .35)",
+      "purpose": "Behind the phone navigation drawer."
+    },
+    "motion": [
+      {
+        "name": "ease-out-soft",
+        "value": "cubic-bezier(.2, .8, .2, 1)",
+        "purpose": "Drawer slide (.28s), header card tone change (.35s), checkbox tick scale-in (.18s)."
+      },
+      {
+        "name": "check-fill",
+        "value": "background-color .15s",
+        "purpose": "Checkbox fill on check."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "transition: none",
+        "purpose": "All transitions removed under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "52rem",
+        "purpose": "At or below: single column, sticky top bar, off-canvas sidebar."
+      },
+      {
+        "name": "short-placeholder",
+        "value": "600px",
+        "purpose": "Capture placeholder shortens below this width."
+      }
+    ],
+    "layout": {
+      "sidebarWidth": "19rem",
+      "mainMaxWidth": "74rem",
+      "mainPadding": "2rem clamp(1rem, 3vw, 2.5rem) 4rem",
+      "sectionGap": "1.5rem"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Filled ink action, used once per screen for Capture.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h13M13 6l6 6-6 6\"/></svg>Capture</button>",
+      "css": ".ds-btn-primary { font-family: \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, -apple-system, sans-serif; display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .45rem 1.05rem; border-radius: 10px; border: 2.5px solid var(--line, #121212); background: var(--ink, #121212); color: #fff; font-size: 1rem; font-weight: 600; cursor: pointer; } .ds-btn-primary:hover { background: #2c2c2c; } .ds-btn-primary:focus-visible { outline: 3px solid var(--focus, #1f57d6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "White outlined button for project links in the header card.",
+      "html": "<a class=\"ds-btn-secondary\" href=\"#\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3.5 7V18h17V8.5h-8.5L10 6H3.5z\"/></svg>Project folder</a>",
+      "css": ".ds-btn-secondary { font-family: \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, -apple-system, sans-serif; display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .45rem 1.05rem; border-radius: 10px; border: 2.5px solid var(--line, #121212); background: #fff; color: var(--ink, #121212); font-size: 1rem; font-weight: 600; text-decoration: none; } .ds-btn-secondary:hover { background: #f4f2ec; } .ds-btn-secondary:focus-visible { outline: 3px solid var(--focus, #1f57d6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Capture Field",
+      "kind": "input",
+      "refersTo": "capture-input",
+      "description": "One-line textarea that grows; lives in the header card on every view.",
+      "html": "<textarea class=\"ds-capture\" rows=\"1\" aria-label=\"Capture\" placeholder=\"Capture anything. Claude sorts it later.\"></textarea>",
+      "css": ".ds-capture { font-family: \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, -apple-system, sans-serif; width: 100%; min-height: 2.75rem; resize: none; border: 2.5px solid var(--line, #121212); border-radius: 10px; background: #fff; color: var(--ink, #121212); padding: .5rem .8rem; font-size: 1rem; line-height: 1.4; } .ds-capture::placeholder { color: #6d685f; } .ds-capture:focus-visible { outline: 3px solid var(--focus, #1f57d6); outline-offset: 1px; }"
+    },
+    {
+      "name": "Header Card",
+      "kind": "card",
+      "refersTo": "header-card",
+      "description": "Signature container: takes the selected thing's tone, holds the big tile, title, summary and capture.",
+      "html": "<section class=\"ds-head\"><div class=\"ds-head-top\"><span class=\"ds-tile-big\">G</span><div><h1 class=\"ds-head-title\">Garden</h1><div class=\"ds-head-sub\">5 open tasks · 1 project</div></div></div><form class=\"ds-head-form\"><input class=\"ds-head-input\" aria-label=\"Capture\" placeholder=\"Capture anything. Claude sorts it later.\"><button class=\"ds-head-btn\" type=\"button\">Capture</button></form></section>",
+      "css": ".ds-head { font-family: \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, -apple-system, sans-serif; background: var(--mint-card, #dcf1e2); border: 2.5px solid var(--line, #121212); border-radius: 14px; padding: 1.35rem 1.4rem; display: grid; gap: 1.1rem; color: var(--ink, #121212); } .ds-head-top { display: flex; align-items: center; gap: 1.1rem; } .ds-tile-big { width: 3.6rem; height: 3.6rem; border: 2.5px solid var(--line, #121212); border-radius: 12px; background: #fff; display: grid; place-items: center; font-weight: 800; font-size: 1.6rem; } .ds-head-title { margin: 0; font-size: 2rem; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; } .ds-head-sub { margin-top: .2rem; color: #3f3c36; font-size: .95rem; } .ds-head-form { display: flex; gap: .7rem; } .ds-head-input { flex: 1; min-height: 2.75rem; border: 2.5px solid var(--line, #121212); border-radius: 10px; background: #fff; padding: .5rem .8rem; font: inherit; } .ds-head-input:focus-visible { outline: 3px solid var(--focus, #1f57d6); outline-offset: 2px; } .ds-head-btn { font: inherit; font-weight: 600; min-height: 2.75rem; padding: .45rem 1.05rem; border-radius: 10px; border: 2.5px solid var(--line, #121212); background: var(--ink, #121212); color: #fff; cursor: pointer; } .ds-head-btn:hover { background: #2c2c2c; }"
+    },
+    {
+      "name": "Panel with Task Rows",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Outlined white panel holding task rows: checkbox, title, meta line.",
+      "html": "<section class=\"ds-panel\"><div class=\"ds-panel-head\"><h2>Overdue</h2><span class=\"ds-badge\">2</span></div><ul class=\"ds-rows\"><li><input type=\"checkbox\" class=\"ds-check\" aria-label=\"Done: Renew the car insurance\"><div><div>Renew the car insurance</div><div class=\"ds-meta\"><span class=\"ds-late\">Due yesterday</span><span class=\"ds-where\"><span class=\"ds-tile-sm\">H</span>Home</span><span class=\"ds-tag\">admin</span></div></div></li><li><input type=\"checkbox\" class=\"ds-check\" aria-label=\"Done: Send the quarterly report\" checked><div><div class=\"ds-done\">Send the quarterly report</div><div class=\"ds-meta\"><span>Due Friday</span></div></div></li></ul></section>",
+      "css": ".ds-panel { font-family: \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, -apple-system, sans-serif; background: var(--panel, #fffefb); border: 2.5px solid var(--line, #121212); border-radius: 14px; padding: 1.1rem 1.4rem .6rem; color: var(--ink, #121212); line-height: 1.45; } .ds-panel-head { display: flex; align-items: center; gap: .6rem; margin-bottom: .35rem; } .ds-panel-head h2 { margin: 0; font-size: 1.08rem; font-weight: 750; } .ds-badge { display: inline-flex; align-items: center; gap: .35rem; background: var(--red, #d42a1e); color: #fff; border: 2px solid var(--line, #121212); border-radius: 8px; padding: .05rem .5rem; font-size: .82rem; font-weight: 750; font-variant-numeric: tabular-nums; } .ds-badge::before { content: \"\"; width: .5rem; height: .5rem; border-radius: 50%; background: #fff; } .ds-rows { list-style: none; margin: 0; padding: 0; } .ds-rows > li { display: flex; gap: .85rem; padding: .75rem 0; border-top: 1px solid var(--rule, #e4e0d6); align-items: flex-start; } .ds-rows > li:first-child { border-top: 0; } .ds-check { appearance: none; width: 1.4rem; height: 1.4rem; margin: .05rem 0 0; flex: none; border: 2.5px solid var(--line, #121212); border-radius: 6px; background: #fff; display: grid; place-items: center; cursor: pointer; transition: background-color .15s; } .ds-check::after { content: \"\"; width: .7rem; height: .38rem; border: solid #fff; border-width: 0 0 2.5px 2.5px; transform: translateY(-1px) rotate(-45deg) scale(0); transition: transform .18s cubic-bezier(.2, .8, .2, 1); } .ds-check:checked { background: var(--ink, #121212); } .ds-check:checked::after { transform: translateY(-1px) rotate(-45deg) scale(1); } .ds-check:hover:not(:checked) { background: #f0ede6; } .ds-check:focus-visible { outline: 3px solid var(--focus, #1f57d6); outline-offset: 2px; } .ds-done { text-decoration: line-through; color: var(--muted, #5b574f); } .ds-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .85rem; font-size: .85rem; color: var(--muted, #5b574f); margin-top: .2rem; } .ds-late { color: var(--red, #d42a1e); font-weight: 700; } .ds-where { display: inline-flex; align-items: center; gap: .35rem; color: var(--ink, #121212); } .ds-tile-sm { width: 1.15rem; height: 1.15rem; border: 1.5px solid var(--line, #121212); border-radius: 4px; background: var(--rose, #f6cfd8); display: grid; place-items: center; font-size: .6rem; font-weight: 800; } .ds-tag { border: 1.5px solid #b9b4a9; border-radius: 6px; padding: 0 .4rem; color: #3f3c36; }"
+    },
+    {
+      "name": "Sidebar Navigation",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Off-white sidebar with lettered tiles, muted counts, red overdue badge and black current item.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item\" href=\"#\">Due now<span class=\"ds-nav-badge\">3</span></a><div class=\"ds-nav-h\">Home</div><a class=\"ds-nav-item\" href=\"#\" aria-current=\"page\"><span class=\"ds-tile\" style=\"background:#f6cfd8\">E</span>Everything in Home<span class=\"ds-count\">7</span></a><a class=\"ds-nav-item\" href=\"#\"><span class=\"ds-tile\" style=\"background:#cdebd5\">G</span>Garden<span class=\"ds-count\">4</span></a></nav>",
+      "css": ".ds-nav { font-family: \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, -apple-system, sans-serif; background: var(--side, #fbfaf6); border-right: 2px solid var(--line, #121212); padding: 1rem .75rem; display: grid; gap: .15rem; width: 19rem; color: var(--ink, #121212); } .ds-nav-h { margin: 1rem 0 .35rem; padding: 0 .6rem; font-size: .74rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted, #5b574f); } .ds-nav-item { display: flex; align-items: center; gap: .65rem; min-height: 2.6rem; padding: .35rem .6rem; border-radius: 10px; font-size: 1.02rem; text-decoration: none; color: inherit; } .ds-nav-item:hover { background: #ece9e1; } .ds-nav-item:focus-visible { outline: 3px solid var(--focus, #1f57d6); outline-offset: 2px; } .ds-nav-item[aria-current=\"page\"] { background: var(--ink, #121212); color: #fff; } .ds-nav-item[aria-current=\"page\"] .ds-count { color: #d8d5cd; } .ds-count { margin-left: auto; font-size: .85rem; color: var(--muted, #5b574f); font-variant-numeric: tabular-nums; } .ds-nav-badge { margin-left: auto; background: var(--red, #d42a1e); color: #fff; border: 2px solid var(--line, #121212); border-radius: 8px; padding: .05rem .5rem; font-size: .82rem; font-weight: 750; } .ds-tile { width: 1.6rem; height: 1.6rem; border: 2px solid var(--line, #121212); border-radius: 6px; display: grid; place-items: center; font-weight: 800; font-size: .8rem; color: var(--ink, #121212); }"
+    },
+    {
+      "name": "Stage Pill and Tag",
+      "kind": "chip",
+      "refersTo": "pill-stage",
+      "description": "Outlined grey stage pill for workflow stages; lighter outlined tag in row meta.",
+      "html": "<span class=\"ds-pill\">Proposal</span> <span class=\"ds-tag2\">errands</span>",
+      "css": ".ds-pill { font-family: \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, -apple-system, sans-serif; display: inline-block; border: 2px solid var(--pill, #55524c); color: #34312c; border-radius: 8px; padding: 0 .5rem; font-size: .8rem; font-weight: 650; background: #fff; line-height: 1.5; } .ds-tag2 { font-family: \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, -apple-system, sans-serif; border: 1.5px solid #b9b4a9; border-radius: 6px; padding: 0 .4rem; color: #3f3c36; font-size: .85rem; }"
+    },
+    {
+      "name": "Identity Tiles",
+      "kind": "custom",
+      "refersTo": "tile",
+      "description": "Lettered pastel tiles; one stable tone per area or project.",
+      "html": "<div class=\"ds-tiles\"><span class=\"ds-tl\" style=\"background:#cfe0fb\">A</span><span class=\"ds-tl\" style=\"background:#fcd9c4\">B</span><span class=\"ds-tl\" style=\"background:#ddd3fa\">C</span><span class=\"ds-tl\" style=\"background:#f8e7a6\">D</span><span class=\"ds-tl\" style=\"background:#cdebd5\">E</span><span class=\"ds-tl\" style=\"background:#f6cfd8\">F</span></div>",
+      "css": ".ds-tiles { display: flex; gap: .6rem; } .ds-tl { font-family: \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, -apple-system, sans-serif; width: 1.6rem; height: 1.6rem; border: 2px solid var(--line, #121212); border-radius: 6px; display: grid; place-items: center; font-weight: 800; font-size: .8rem; color: var(--ink, #121212); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Control Desk",
+    "overview": "AI Tasks is a board for one person, read on a laptop and a phone in equal measure. It reads like a control desk: where you are sits at the top in a coloured header card with the capture field inside it, and everything below is a plain outlined panel. The material is paper and ink: a warm grey ground, off-white and white surfaces, and heavy near-black outlines that do the work shadows would do elsewhere. Colour is spent on identity, not decoration. Every area and project owns one pastel tone and one letter, so a glance at a tile or the header card says where you are.\n\nDensity is moderate and calm. Rows are full-width, separated by hairline rules, with the title on top and small meta (due date, where it lives, tags, links) underneath. The interface does little editing itself: capture, check off, read. Controls are few and large, and the one loud colour, red, is reserved for things that are late.\n\nThe direction was pinned by a reference screenshot of another tool the owner likes (warm grey ground, lettered tiles, a pale coloured header card, white panels with heavy black outlines, black primary button, red count badges, outlined pills). It rejects the category default of a centred single column of soft, shadowed cards.",
+    "keyCharacteristics": [
+      "Warm grey ground, off-white sidebar split from the main column by a 2px black rule.",
+      "White panels with heavy near-black outlines (2.5px) and generous corners (14px); no shadows anywhere.",
+      "Pastel lettered tiles give every area and project a stable colour; the header card takes that colour.",
+      "Black is the selection colour and the primary action colour.",
+      "Red only for overdue: badges and late due dates.",
+      "System sans throughout, with weight (600 to 800) carrying hierarchy."
+    ],
+    "rules": [
+      {
+        "name": "The Red Means Late Rule",
+        "body": "Red appears only when something is overdue or sync has failed. A screen with nothing late has no red on it.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tone Is Identity Rule",
+        "body": "A pastel tone always belongs to an area, project or fixed view and follows it everywhere: tile, header card, small tile in row meta and pipelines. Never pick a tone for decoration, and never give one thing two tones.",
+        "section": "colors"
+      },
+      {
+        "name": "The Black Selects Rule",
+        "body": "Selection and the primary action are filled Desk Ink with white text. Blue is focus only, never selection.",
+        "section": "colors"
+      },
+      {
+        "name": "The Weight Not Size Rule",
+        "body": "Hierarchy comes from weight and outline, not from big size jumps. Only the view title goes above 1.1rem.",
+        "section": "typography"
+      },
+      {
+        "name": "The Outline Is The Shadow Rule",
+        "body": "If something needs to stand off the surface, give it an Ink outline, not a shadow. Containers and primary controls use 2.5px; tiles, the sidebar edge and small chips use 2px; tags use 1.5px in Soft Stroke.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** outline every container and primary control in Desk Ink (2.5px) and keep surfaces flat.",
+      "**Do** give every new area, project or fixed view a tone from the six pastels and use it consistently for its tile and header card.",
+      "**Do** put the capture field inside the header card on every view, so capture is one step away on both devices.",
+      "**Do** keep red for overdue and sync errors only.",
+      "**Do** keep touch targets at 2.6rem or more and the 3px Focus Blue ring on everything focusable.",
+      "**Do** honour `prefers-reduced-motion`; motion is limited to short colour, scale and slide transitions on the `cubic-bezier(.2, .8, .2, 1)` curve."
+    ],
+    "donts": [
+      "**Don't** add box-shadows or soft floating cards; depth is outline and tone.",
+      "**Don't** centre the board in a single narrow column of soft cards.",
+      "**Don't** use a pastel tone as decoration or give one thing two tones.",
+      "**Don't** use blue for selection; selection is black."
+    ]
+  }
+}
