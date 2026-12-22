@@ -10,6 +10,8 @@ services:
       AITASKS_ACCESS_AUD: ${AITASKS_ACCESS_AUD:?set AITASKS_ACCESS_AUD, the Access application audience tag}
       AITASKS_ACCESS_EMAILS: ${AITASKS_ACCESS_EMAILS:?set AITASKS_ACCESS_EMAILS, the emails allowed in}
       AITASKS_ACCESS_SYNC_CLIENT: ${AITASKS_ACCESS_SYNC_CLIENT:-}
+      # Optional: serves Claude's tools on port 8081 to this key. Never publish that port (docs/deploy.md).
+      AITASKS_MCP_KEY: ${AITASKS_MCP_KEY:-}
     volumes:
       - aitasks-data:/data
     # If cloudflared runs on the host, point the tunnel at http://localhost:8088.

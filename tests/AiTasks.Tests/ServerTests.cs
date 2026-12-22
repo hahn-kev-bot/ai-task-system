@@ -137,10 +137,101 @@ public sealed class ServerTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task There_are_no_claude_tools_on_the_server()
+    public async Task There_are_no_claude_tools_on_the_server_without_a_key()
     {
         var response = await Client(Token()).PostAsJsonAsync("/mcp", new { jsonrpc = "2.0", id = 1, method = "tools/list" });
         Assert.Contains(response.StatusCode, new[] { HttpStatusCode.NotFound, HttpStatusCode.MethodNotAllowed });
+    }
+
+    private const string DoorKey = "a-key-long-enough-to-be-accepted-0123456789";
+
+    /// <summary>The same server with Claude's tools switched on, and a client that arrives on the port given.</summary>
+    private (WebApplicationFactory<Program> Server, Func<int, string?, HttpClient> On) WithTools()
+    {
+        var server = _factory.WithWebHostBuilder(host =>
+        {
+            host.UseSetting("AITASKS_DATA", Path.Combine(_dir, "with-tools"));
+            host.UseSetting("AITASKS_MCP_KEY", DoorKey);
+        });
+        return (server, (port, key) =>
+        {
+            var client = new HttpClient(server.Server.CreateHandler(ctx => ctx.Connection.LocalPort = port)) { BaseAddress = server.Server.BaseAddress };
+            if (key is not null) client.DefaultRequestHeaders.Add("Authorization", "Bearer " + key);
+            return client;
+        });
+    }
+
+    private static HttpRequestMessage Rpc(string method, object? parameters = null, string? actor = null)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, "/mcp") { Content = JsonContent.Create(new { jsonrpc = "2.0", id = 1, method, @params = parameters }) };
+        request.Headers.Add("Accept", "application/json, text/event-stream");
+        if (actor is not null) request.Headers.Add("X-AiTasks-Actor", actor);
+        return request;
+    }
+
+    [Fact]
+    public async Task With_a_key_set_the_tools_answer_on_their_own_port_to_the_key_alone()
+    {
+        var (server, on) = WithTools();
+        await using var _ = server;
+
+        var listed = await on(McpDoor.DefaultPort, DoorKey).SendAsync(Rpc("tools/list"));
+        Assert.Equal(HttpStatusCode.OK, listed.StatusCode);
+        Assert.Contains("board_overview", await listed.Content.ReadAsStringAsync());
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await on(McpDoor.DefaultPort, null).SendAsync(Rpc("tools/list"))).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await on(McpDoor.DefaultPort, DoorKey + "x").SendAsync(Rpc("tools/list"))).StatusCode);
+        // An Access token is worth nothing here: Access never sees this port.
+        var person = on(McpDoor.DefaultPort, null);
+        person.DefaultRequestHeaders.Add(AccessOptions.TokenHeader, Token());
+        Assert.Equal(HttpStatusCode.Unauthorized, (await person.SendAsync(Rpc("tools/list"))).StatusCode);
+    }
+
+    [Fact]
+    public async Task The_tools_port_serves_nothing_else_and_the_public_port_never_serves_the_tools()
+    {
+        var (server, on) = WithTools();
+        await using var _ = server;
+
+        // The key opens the tools, not the person's API, the UI or sync.
+        var keyed = on(McpDoor.DefaultPort, DoorKey);
+        Assert.Equal(HttpStatusCode.NotFound, (await keyed.GetAsync("/api/board")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await keyed.GetAsync("/")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await keyed.GetAsync("/sync/state")).StatusCode);
+
+        // The port the tunnel reaches: the tools are not there, whoever asks and whatever they carry.
+        var signedIn = on(8080, DoorKey);
+        signedIn.DefaultRequestHeaders.Add(AccessOptions.TokenHeader, Token());
+        Assert.Equal(HttpStatusCode.NotFound, (await signedIn.SendAsync(Rpc("tools/list"))).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await on(8080, DoorKey).SendAsync(Rpc("tools/list"))).StatusCode);
+        // And it still asks for an Access token for everything else.
+        Assert.Equal(HttpStatusCode.OK, (await signedIn.GetAsync("/api/board")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await on(8080, DoorKey).GetAsync("/api/board")).StatusCode);
+    }
+
+    [Fact]
+    public async Task A_change_made_through_the_servers_tools_is_attributed_to_the_run_that_made_it()
+    {
+        var (server, on) = WithTools();
+        await using var _ = server;
+
+        var made = await on(McpDoor.DefaultPort, DoorKey).SendAsync(
+            Rpc("tools/call", new { name = "create_area", arguments = new { name = "Home" } }, actor: "sweep"));
+        Assert.Equal(HttpStatusCode.OK, made.StatusCode);
+
+        var phone = on(8080, null);
+        phone.DefaultRequestHeaders.Add(AccessOptions.TokenHeader, Token());
+        var board = await phone.GetFromJsonAsync<JsonElement>("/api/board");
+        Assert.Equal("Home", board.GetProperty("areas")[0].GetProperty("name").GetString());
+        var activity = await phone.GetStringAsync("/api/activity");
+        Assert.Contains("sweep", activity, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task A_short_key_refuses_to_start()
+    {
+        await using var server = _factory.WithWebHostBuilder(host => host.UseSetting("AITASKS_MCP_KEY", "too-short"));
+        Assert.Throws<InvalidOperationException>(() => { server.CreateClient(); });
     }
 
     [Fact]

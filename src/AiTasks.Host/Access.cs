@@ -108,9 +108,9 @@ public static class AccessMiddleware
     /// Every request must carry a valid Access token. A listed email may do anything;
     /// the sync service token may only reach the sync endpoints.
     /// </summary>
-    public static void UseCloudflareAccess(this WebApplication app)
+    public static void UseCloudflareAccess(this IApplicationBuilder app)
     {
-        var options = app.Services.GetRequiredService<AccessOptions>();
+        var options = app.ApplicationServices.GetRequiredService<AccessOptions>();
         app.Use(async (ctx, next) =>
         {
             if (ctx.Request.Path == "/healthz") { await next(); return; }

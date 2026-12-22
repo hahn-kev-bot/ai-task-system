@@ -9,7 +9,7 @@ An AI-managed task system for home and work. Claude is the main editor; the pers
 
 - `src/AiTasks.Core`: entities, Harmony change types, and `Board`, the only read and write path. Every write names an `Actor`.
 - `src/AiTasks.Core/Workflows/*.md`: the Workflows projects can follow, embedded in the app. Only the `## Stage` headings (in order) and a stage's "Final." mean anything to code; the rest is instructions Claude reads. A same-named file in `<data>/workflows` overrides one on that machine only.
-- `src/AiTasks.Host`: one program in two modes (`AITASKS_MODE`). `local`, the laptop: loopback only, serves Claude's MCP tools (`/mcp`), the UI's API (`/api`) and the UI (`wwwroot/index.html`, no build step), and starts syncs. `server`, the VPS: verifies a Cloudflare Access token on every request, serves the API, the UI and the sync endpoints (`/sync`), and has no MCP tools.
+- `src/AiTasks.Host`: one program in two modes (`AITASKS_MODE`). `local`, the laptop: loopback only, serves Claude's MCP tools (`/mcp`), the UI's API (`/api`) and the UI (`wwwroot/index.html`, no build step), and starts syncs. `server`, the VPS: verifies a Cloudflare Access token on every request, serves the API, the UI and the sync endpoints (`/sync`), and has no MCP tools unless `AITASKS_MCP_KEY` is set: then it serves them on a second port, to that key alone (`McpDoor.cs`), for a Claude session on the same Docker network.
 - `tests/AiTasks.Tests`: tests against real SQLite files, including both modes of the host syncing with each other.
 - `src/AiTasks.Host/Desktop.cs`: the installed Windows app (tray icon, single instance, self-update), compiled only with `-p:Desktop=true`.
 - `docs/handoff-vps.md`: the checklist given to the agent that sets up the VPS.
@@ -32,7 +32,7 @@ An AI-managed task system for home and work. Claude is the main editor; the pers
 - Never copy a `tasks.sqlite` between machines: each holds its own replica id. A new replica starts empty and syncs.
 - The Velopack pack id is `AiTasks.Desktop` and must never become `AiTasks`: Velopack owns `%LOCALAPPDATA%\<pack id>` and deletes it on uninstall, and `%LOCALAPPDATA%\AiTasks` holds the database.
 - Quit the installed app before `dotnet run`: both use port 5072 and the same database.
-- Local mode binds to loopback and trusts every caller. Server mode trusts nothing without a verified Access token; keep it that way when adding endpoints, which are covered by the middleware unless they are mapped before it.
+- Local mode binds to loopback and trusts every caller. Server mode trusts nothing without a verified Access token; keep it that way when adding endpoints, which are covered by the middleware unless they are mapped before it. The one exception is the tools' port (`McpDoor`): it takes a key instead, serves only `/mcp`, and must stay off the tunnel and off published ports.
 
 ## Issue tracker
 

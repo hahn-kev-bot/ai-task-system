@@ -13,6 +13,7 @@ COPY --from=build /app .
 RUN mkdir /data && chown $APP_UID /data
 ENV AITASKS_MODE=server AITASKS_DATA=/data
 VOLUME /data
-EXPOSE 8080
+# 8081 is Claude's tools, served only when AITASKS_MCP_KEY is set (docs/deploy.md).
+EXPOSE 8080 8081
 USER $APP_UID
 ENTRYPOINT ["dotnet", "AiTasks.Host.dll"]
