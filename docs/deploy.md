@@ -1,6 +1,6 @@
 # Deploying the VPS replica
 
-The VPS runs the same program as the laptop, in server mode. It holds a full copy of the tasks, serves the UI to the phone, and answers the laptop's sync calls. It runs no Claude and has no sign-in page: Cloudflare Access signs people in, and the server verifies the token Access attaches to every request.
+The VPS runs the same program as the laptop, in server mode. It holds a full copy of the tasks, serves the UI to the phone, and answers the laptop's sync calls. It has no sign-in page: Cloudflare Access signs people in, and the server verifies the token Access attaches to every request.
 
 Nothing reaches the server without a valid Access token for this application. Keep the container off public ports; only the tunnel should reach it.
 
@@ -74,6 +74,16 @@ Create `%LOCALAPPDATA%\AiTasks\settings.json`:
 ```
 
 Restart the host. It syncs right after each change and every 20 seconds otherwise, so a phone capture reaches the laptop within that time. The first sync sends everything the laptop has. If sync fails, the laptop UI says why in its header.
+
+## Optional: a Claude session beside the server
+
+If a Claude Code session runs on the VPS in its own container, the server can serve it the same tools the laptop's Claude has. Then tasks can be edited from that session while the laptop is off.
+
+1. Put a random key of at least 32 characters in `.env` as `AITASKS_MCP_KEY` (for example `openssl rand -hex 32`). The tools now answer at `http://aitasks:8081/mcp`, and only to that key.
+2. Create a Docker network that only this container and Claude's container join, and add the server to it. Do not publish port 8081 and do not route the tunnel to it: Cloudflare Access does not protect that port, the key does.
+3. In Claude's container: `claude mcp add --transport http --scope user aitasks http://aitasks:8081/mcp --header "Authorization: Bearer <key>"`.
+
+The port serves `/mcp` and nothing else; the public port never serves `/mcp`. An unattended run names itself with the header `X-AiTasks-Actor: triage` or `sweep`.
 
 ## Checks
 

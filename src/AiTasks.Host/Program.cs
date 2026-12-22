@@ -22,9 +22,11 @@ builder.Configuration.AddEnvironmentVariables();
 // Two shapes of the same process:
 //   local  - the laptop. Loopback only, trusts every caller, serves Claude's tools, starts syncs.
 //   server - the VPS. Behind Cloudflare Access, verifies its token on every request, answers syncs.
+//            With AITASKS_MCP_KEY it also serves Claude's tools, on a port of their own (McpDoor).
 var server = string.Equals(builder.Configuration["AITASKS_MODE"], "server", StringComparison.OrdinalIgnoreCase);
 var person = builder.Configuration["AITASKS_PERSON"] ?? Environment.UserName.ToLowerInvariant();
 var sync = server ? null : SyncSettings.From(builder.Configuration);
+var door = server ? McpDoor.From(builder.Configuration) : null;
 
 var url = builder.Configuration["AITASKS_URL"] ?? (server ? "http://0.0.0.0:8080" : "http://127.0.0.1:5072");
 #if DESKTOP
@@ -32,7 +34,7 @@ if (!Desktop.Claim(dataDir, url)) return;
 builder.Services.AddSingleton<UpdateState>();
 builder.Services.AddHostedService<Updater>();
 #endif
-builder.WebHost.UseUrls(url);
+builder.WebHost.UseUrls(door is null ? [url] : [url, $"http://0.0.0.0:{door.Port}"]);
 // Local mode refuses foreign Host headers (DNS rebinding). The server is reached by its public name.
 builder.Configuration["AllowedHosts"] = server ? "*" : "localhost;127.0.0.1";
 
@@ -53,11 +55,14 @@ if (server)
     builder.Services.AddSingleton<AccessVerifier>();
     builder.Services.AddHttpClient(AccessKeys.HttpClientName, c => c.Timeout = TimeSpan.FromSeconds(10));
 }
-else
+if (!server || door is not null)
 {
     builder.Services.AddMcpServer(o => o.ServerInstructions = TaskTools.Instructions)
         .WithHttpTransport(o => o.Stateless = true)
         .WithTools<TaskTools>();
+}
+if (!server)
+{
     if (sync is not null)
     {
         builder.Services.AddSingleton(sync);
@@ -81,7 +86,9 @@ app.MapGet("/healthz", () => "ok");
 // the Access cookie (Android builds its home-screen app from Google's servers). They hold no data.
 app.UseWhen(c => c.Request.Path == "/manifest.webmanifest" || c.Request.Path.StartsWithSegments("/icons"),
     b => b.UseStaticFiles());
-if (server) app.UseCloudflareAccess();
+if (door is not null) app.UseMcpDoor(door);
+// A request on the tools' port has shown the key instead: Access never saw it and has no token for it.
+if (server) app.UseWhen(c => door is null || !door.Owns(c), b => b.UseCloudflareAccess());
 
 app.UseDefaultFiles();
 app.UseStaticFiles();
@@ -124,7 +131,7 @@ api.MapPost("/capture", async (CaptureRequest body, Board board) =>
     await board.Capture(me, body.Text, body.Source ?? (server ? "web" : "laptop")));
 
 if (server) app.MapSync();
-else app.MapMcp("/mcp");
+if (!server || door is not null) app.MapMcp("/mcp");
 
 #if DESKTOP
 Desktop.ShowTray(app, url);
